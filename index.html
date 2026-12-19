@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vibration Analysis Basics</title>
 <meta name="description" content="Learn machinery vibration analysis from first principles: units, waveforms, FFT spectra, phase, ISO 10816 severity, resonance and common faults, with interactive tools.">
-<meta name="claude:search" content="A learning website on the basics of machinery vibration analysis for condition monitoring: units, amplitude, frequency, phase, FFT spectrum, sensors, measurement points, ISO 10816 severity chart, resonance and common faults. Interactive simulated oscilloscope, unit converter, FFT settings calculator, severity checker and resonance curve on a dark field-instrument style page. Also called a vibration analysis tutorial, CAT I study guide or condition monitoring primer.">
+<meta name="claude:search" content="A learning website on the basics of machinery vibration analysis for condition monitoring. It opens with an animated motor and pump whose vibration climbs through ISO severity zones until the coupling breaks apart, beside a live dashboard. Then topics on units, amplitude, frequency, phase, FFT spectrum, sensors, ISO 10816 severity, resonance and faults, with interactive simulators and calculators, in a clean white layout.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -35,6 +35,39 @@ kbd{font:12px "IBM Plex Mono",monospace;border:1px solid var(--line2);border-bot
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<style>
+#intro{position:fixed;inset:0;z-index:100;background:#0b0d10;color:#e6e9ed;display:none;grid-template-columns:minmax(0,1fr) 330px;font-family:"IBM Plex Sans",system-ui,sans-serif}
+#intro.open{display:grid}#ic{display:block;width:100%;height:100%;min-height:0}
+#idash{border-left:1px solid #22262c;background:#101317;padding:20px 20px 18px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+#idash .tt{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#8f98a3}#idash .tt b{color:#e6e9ed;font:600 14px "IBM Plex Sans",sans-serif}
+.live{display:inline-flex;align-items:center;gap:6px}.live i{width:7px;height:7px;border-radius:50%;background:#f06a74;animation:blink 1s infinite}@keyframes blink{50%{opacity:.2}}
+.big{border:1px solid #22262c;border-radius:6px;padding:14px 16px;background:#0c0f12}.big small{display:block;font-size:12.5px;color:#8f98a3}.big b{font:500 46px/1.05 "IBM Plex Mono",monospace;letter-spacing:-.03em;display:inline-block;min-width:4.2ch}.big span{font-size:14px;color:#8f98a3;margin-left:6px}
+.izb{position:relative;display:flex;height:26px;margin-top:10px;font:600 11.5px "IBM Plex Mono",monospace}.izb i{display:flex;align-items:center;padding-left:6px;color:#0b0d10;font-style:normal}.izb i:first-child{border-radius:3px 0 0 3px}.izb i:last-of-type{border-radius:0 3px 3px 0}
+#imk{position:absolute;top:-5px;bottom:-5px;width:3px;background:#fff;border-radius:2px;box-shadow:0 0 0 2px #0b0d10;transform:translateX(-1px)}
+#iwf{display:block;width:100%;height:84px;background:#0c0f12;border:1px solid #22262c;border-radius:4px}
+.ig{display:grid;grid-template-columns:1fr 1fr;border:1px solid #22262c;border-radius:4px}.ig div{padding:9px 12px;border-bottom:1px solid #22262c;font-size:12px;color:#8f98a3}.ig div:nth-child(odd){border-right:1px solid #22262c}.ig div:nth-last-child(-n+2){border-bottom:0}.ig b{display:block;font:500 17px "IBM Plex Mono",monospace;color:#e6e9ed}
+#ist{border-radius:4px;padding:10px 12px;font-size:13.5px;line-height:1.4;border:1px solid;transition:background .3s,border-color .3s,color .3s}#ist b{display:block;font:700 15px var(--hf);font-stretch:88%;letter-spacing:.01em}
+#iskip{position:absolute;top:14px;left:14px;z-index:3;background:rgb(16 19 23/.85);border:1px solid #2c323a;color:#cfd5dc;font-size:13.5px;min-height:38px;padding:6px 14px;border-radius:4px}#iskip:hover{border-color:#5a636e}
+#iend{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;z-index:2;background:rgb(8 10 12/.55)}#iend.show{display:flex;animation:fd .5s}
+#iend .c{max-width:520px;background:#fff;color:#15171b;border-radius:8px;padding:30px 30px 26px;box-shadow:0 40px 90px -30px rgb(0 0 0/.7)}#iend .c p{color:#5a606a}#iend .c .k{font-size:13px;color:#b3333d;font-weight:600;margin-bottom:8px}#iend h2{font-size:30px;font-stretch:84%;margin-bottom:12px}
+#iend .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}#iend .btn{background:#fff;color:#15171b;border-color:#cbcbc3}#iend .btn.pri{background:#0e6b43;border-color:#0e6b43;color:#fff}
+.istage{position:relative;min-height:0}
+@media(max-width:860px){#intro{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}#ic{min-height:44vh}#idash{border-left:0;border-top:1px solid #22262c;padding:12px 14px;gap:9px;display:grid;grid-template-columns:1fr 1fr}#idash .tt,#ist,.izbw,.ig{grid-column:1/-1}.ig{grid-template-columns:repeat(4,minmax(0,1fr))}.ig div:nth-child(n){border-bottom:0;border-right:1px solid #22262c}.ig div:last-child{border-right:0}#idash .izbw{grid-column:auto}#iwf{height:62px}.big{padding:10px 12px}.big b{font-size:32px}.ig b{font-size:15px}.ig div{padding:6px 10px}#iend h2{font-size:25px}#iend .c{padding:22px}}
+</style>
+<div id="intro" class="open" role="dialog" aria-modal="true" aria-label="Opening animation: a motor and pump vibrating to failure">
+<div class="istage"><canvas id="ic" aria-hidden="true"></canvas><button type="button" id="iskip">Skip intro</button>
+<div id="iend"><div class="c"><p class="k">Unplanned breakdown</p><h2>This coupling gave 90 days of warning.</h2><p>Vibration doubled every few weeks before it failed. A monthly vibration route would have flagged it in Zone B, with time to realign the coupling at a planned stop.</p><div class="cta"><button type="button" class="btn pri" id="ienter">Enter the website<svg class="ic"><use href="#i-arrow"/></svg></button><button type="button" class="btn" id="ireplay">Watch again</button></div></div></div></div>
+<aside id="idash" aria-label="Live vibration dashboard">
+<div class="tt"><b>Pump set P-101 · motor DE</b><span class="live"><i></i>Simulation</span></div>
+<div class="big"><small>Overall velocity, 10–1000 Hz</small><b id="iv">0.70</b><span>mm/s RMS</span>
+<div class="izbw"><div class="izb"><i style="flex:1.12;background:#4ccb74">A</i><i style="flex:1.68;background:#5fa3f7">B</i><i style="flex:4.3;background:#f2a93b">C</i><i style="flex:3.55;background:#f06a74">D</i><u id="imk"></u></div><div style="font-size:11.5px;color:#8f98a3;margin-top:6px">ISO 10816 · Class II</div></div></div>
+<canvas id="iwf"></canvas>
+<div class="ig"><div>Elapsed<b id="iday">Day 0</b></div><div>Bearing temp<b id="itemp">45 °C</b></div><div>1× amplitude<b id="i1x">0.6</b></div><div>2× amplitude<b id="i2x">0.2</b></div></div>
+<div id="ist"><b>Normal</b><span>Running smoothly.</span></div>
+</aside>
+</div>
+<script>{try{const rm=matchMedia('(prefers-reduced-motion: reduce)').matches,seen=sessionStorage.getItem('cm-intro');if(location.hash.length>1||seen||rm)document.getElementById('intro').classList.remove('open')}catch(e){}}</script>
+
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h4l2.5-6 4.5 13 3-9 1.5 2H22"/></symbol>
@@ -132,7 +165,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card)
 <p class="kick"><i></i>A field guide for condition monitoring</p>
 <h1>Read a machine by the way it shakes.</h1>
 <p class="lead">Units, waveforms, spectra, phase and severity, explained from first principles. Every idea comes with a working instrument you can change and watch.</p>
-<div class="cta"><a class="btn pri" href="#what">Start with the fundamentals<svg class="ic"><use href="#i-arrow"/></svg></a><a class="btn" href="#fft">Open the signal builder</a></div>
+<div class="cta"><a class="btn pri" href="#what">Start with the fundamentals<svg class="ic"><use href="#i-arrow"/></svg></a><a class="btn" href="#fft">Open the signal builder</a><button type="button" class="btn" data-intro style="border-style:dashed">Watch the breakdown</button></div>
 <div class="facts"><div><b>13</b><span>topics</span></div><div><b>10</b><span>working tools</span></div><div><b>Free</b><span>no sign-up</span></div></div>
 </div>
 <figure class="scope" style="margin:0" aria-label="Simulated vibration analyser">
@@ -638,6 +671,121 @@ addEventListener('hashchange',route);route();
 
 /* ---------- theme changes ---------- */
 const th=new MutationObserver(()=>{ph();rs();dva();lg();sm(smT)});th.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- opening sequence: motor–pump run to failure ---------- */
+{
+const IN=$('intro'),cv=$('ic'),wf=$('iwf'),END=$('iend');
+const SEG=[[0,0.7],[3,1.12],[6,2.8],[9.5,7.1],[12.6,21]],TB=12.6;
+const vAt=t=>{if(t>=TB)return 21;for(let i=1;i<SEG.length;i++)if(t<=SEG[i][0]){const [t0,v0]=SEG[i-1],[t1,v1]=SEG[i],f=(t-t0)/(t1-t0);return v0*Math.pow(v1/v0,f)}return 21};
+const ZN=[['A','Normal','Running smoothly. Low 1×, clean sine waveform.','#4ccb74'],['B','Acceptable','2× is starting to rise. Early sign of coupling misalignment.','#5fa3f7'],['C','Alert','2× now dominant, axial vibration high, coupling insert wearing. Plan a stop.','#f2a93b'],['D','Danger','Shut down now. Coupling elements breaking up, bearing overheating.','#f06a74']];
+const zOf=v=>v<=1.12?0:v<=2.8?1:v<=7.1?2:3;
+let S,raf=null,last=0;
+function reset(){S={t:0,th:0,thp:0,wm:2*Math.PI*1.25,wp:2*Math.PI*1.25,parts:[],smoke:[],shake:0,flash:0,broke:false,done:false,dx:0}}
+const R=(a,b)=>a+Math.random()*(b-a);
+function burst(){const cx=606,cy=340;S.broke=true;S.shake=26;S.flash=1;
+for(let i=0;i<10;i++)S.parts.push({k:'plate',x:cx+R(-50,50),y:cy+R(-50,40),vx:R(-520,520),vy:R(-900,-300),a:R(0,6),va:R(-12,12),w:R(22,46),h:R(10,18),c:'#f2c230'});
+for(let i=0;i<14;i++)S.parts.push({k:'chunk',x:cx+R(-6,6),y:cy+R(-30,30),vx:R(-700,700),vy:R(-950,-200),a:R(0,6),va:R(-20,20),w:R(8,15),h:R(6,11),c:'#e0662a'});
+for(let i=0;i<16;i++)S.parts.push({k:'bolt',x:cx+R(-20,20),y:cy+R(-40,40),vx:R(-800,800),vy:R(-1000,-250),a:R(0,6),va:R(-30,30),w:R(9,14),h:5,c:'#b9c0c8'});
+for(let i=0;i<70;i++)S.parts.push({k:'spark',x:cx,y:cy+R(-30,30),vx:R(-900,900),vy:R(-900,300),life:R(.3,.9),c:Math.random()<.5?'#ffd27a':'#fff2c4'});
+for(let i=0;i<14;i++)S.smoke.push({x:cx+R(-40,40),y:cy+R(-20,20),r:R(14,30),vx:R(-40,40),vy:R(-70,-30),life:R(1.6,3),age:0})}
+function step(dt){S.t+=dt;const t=S.t,v=vAt(t);
+if(!S.broke&&t>=TB)burst();
+S.th+=S.wm*dt;if(S.broke){S.wm=Math.min(S.wm+dt*6,2*Math.PI*2.4);S.wp=Math.max(0,S.wp-dt*5);S.dx=Math.max(S.dx-dt*60,-14)}S.thp+=S.wp*dt;
+if(!S.broke&&v>5&&Math.random()<(v-5)*dt*3)for(let i=0;i<3;i++)S.parts.push({k:'spark',x:606+R(-6,6),y:340+R(-35,35),vx:R(-260,260),vy:R(-380,60),life:R(.15,.45),c:'#ffd27a'});
+if(!S.broke&&v>9&&Math.random()<dt*4)S.smoke.push({x:606+R(-20,20),y:300,r:R(6,12),vx:R(-15,15),vy:R(-60,-30),life:R(1,2),age:0});
+for(const p of S.parts){p.vy+=1500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.va)p.a+=p.va*dt;if(p.life!==undefined)p.life-=dt;
+const fl=470-(p.h||2)/2;if(p.y>fl){p.y=fl;p.vy*=-.32;p.vx*=.7;p.va=(p.va||0)*.6;if(Math.abs(p.vy)<40)p.vy=0}if(p.x<-60||p.x>1260)p.vx*=-.4}
+S.parts=S.parts.filter(p=>p.life===undefined||p.life>0);
+for(const m of S.smoke){m.age+=dt;m.x+=m.vx*dt;m.y+=m.vy*dt;m.r+=18*dt}S.smoke=S.smoke.filter(m=>m.age<m.life);
+S.shake*=Math.pow(.02,dt);S.flash=Math.max(0,S.flash-dt*2.2);
+if(S.broke&&!S.done&&t>TB+3.2){S.done=true;END.classList.add('show');$('ienter').focus()}}
+/* drawing helpers */
+function cyl(c,x,y,w,h,col,dark){const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,dark);g.addColorStop(.28,col);g.addColorStop(.5,'#fff3');g.addColorStop(.55,col);g.addColorStop(1,dark);c.fillStyle=g;c.fillRect(x,y,w,h)}
+function hub(c,x,y,w,h,th,col,dark,tilt){c.save();c.translate(x+w/2,y+h/2);c.rotate(tilt||0);cyl(c,-w/2,-h/2,w,h,col,dark);
+for(let k=0;k<6;k++){const f=th+k*Math.PI/3;if(Math.cos(f)>0){const yy=(h/2-6)*Math.sin(f);c.fillStyle=`rgba(20,24,28,${.35+.5*Math.cos(f)})`;c.fillRect(-w/2+5,yy-2.5,w-10,5)}}c.restore()}
+function scene(c,W,H){const D=devicePixelRatio||1,t=S.t,v=vAt(t),z=zOf(v),port=W<760,sc=port?Math.min(W/720,H/430):Math.min(W/1200,H/450),ox=port?W/2-640*sc:(W-1200*sc)/2,oy=H*.53-330*sc;
+c.setTransform(D,0,0,D,0,0);const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#14181d');bg.addColorStop(1,'#0a0c0f');c.fillStyle=bg;c.fillRect(0,0,W,H);
+const sx=S.shake*R(-1,1),sy=S.shake*R(-1,1);c.setTransform(D*sc,0,0,D*sc,D*(ox+sx*sc),D*(oy+sy*sc));
+/* wall grid + floor */
+c.strokeStyle='#1a1f25';c.lineWidth=1;for(let x=-200;x<1400;x+=60){c.beginPath();c.moveTo(x,-200);c.lineTo(x,470);c.stroke()}
+c.fillStyle='#171b20';c.fillRect(-400,470,2000,300);c.strokeStyle='#2a3038';c.lineWidth=2;c.beginPath();c.moveTo(-400,470);c.lineTo(1600,470);c.stroke();
+c.strokeStyle='#e0b23a33';c.lineWidth=10;for(let x=-400;x<1600;x+=48){c.beginPath();c.moveTo(x,492);c.lineTo(x+24,492);c.stroke()}
+/* vibration offsets */
+const amp=S.broke?2.2:Math.min(v*.38,9),w=2*Math.PI*9,jit=z===3&&!S.broke?R(-1.5,1.5):0;
+const mx=amp*Math.sin(w*t)+jit+S.dx,my=amp*.8*Math.cos(w*1.31*t)+jit,px=(S.broke?0:amp*.7)*Math.sin(w*t+1.4),py=(S.broke?0:amp*.6)*Math.cos(w*1.17*t+.6);
+/* baseplate */
+c.fillStyle='#2b3138';c.fillRect(120,438,960,32);c.fillStyle='#3a424b';c.fillRect(120,438,960,5);c.fillStyle='#1d2227';for(let x=150;x<1080;x+=110)c.fillRect(x,452,14,8);
+/* heat glow at coupling */
+if(v>4&&!S.broke){const gl=c.createRadialGradient(606,340,4,606,340,110);gl.addColorStop(0,`rgba(255,120,40,${Math.min((v-4)/16,1)*.55})`);gl.addColorStop(1,'rgba(255,120,40,0)');c.fillStyle=gl;c.fillRect(480,220,260,240)}
+/* motor */
+c.save();c.translate(mx,my);
+c.fillStyle='#1f3a57';c.fillRect(190,418,40,22);c.fillRect(410,418,40,22);
+c.fillStyle='#2a4e74';c.beginPath();c.roundRect(118,262,56,156,[24,0,0,24]);c.fill();c.strokeStyle='#183049';c.lineWidth=2;for(let y=276;y<410;y+=9){c.beginPath();c.moveTo(124,y);c.lineTo(170,y);c.stroke()}
+cyl(c,172,250,300,180,'#2f5d8a','#163250');c.strokeStyle='#1c3d5e';c.lineWidth=3;for(let y=262;y<424;y+=12){c.beginPath();c.moveTo(196,y);c.lineTo(450,y);c.stroke()}
+cyl(c,172,250,22,180,'#35689a','#163250');cyl(c,450,250,22,180,'#35689a','#163250');
+c.fillStyle='#284f77';c.fillRect(272,214,92,38);c.fillStyle='#1c3d5e';c.fillRect(272,214,92,6);
+c.fillStyle='#c9d1d9';c.fillRect(300,226,36,18);c.fillStyle='#7d8893';c.fillRect(304,230,28,2);c.fillRect(304,235,20,2);
+/* beacon */
+const bc=S.broke?'#f06a74':ZN[z][3],on=z<2&&!S.broke?1:(Math.sin(t*(z===3||S.broke?16:8))>0?1:.25);c.fillStyle='#22262c';c.fillRect(392,226,12,26);c.globalAlpha=on;c.fillStyle=bc;c.beginPath();c.roundRect(386,200,24,28,[10,10,2,2]);c.fill();
+if(on>.5){const bg2=c.createRadialGradient(398,212,2,398,212,60);bg2.addColorStop(0,bc+'88');bg2.addColorStop(1,bc+'00');c.fillStyle=bg2;c.fillRect(338,152,120,120)}c.globalAlpha=1;
+/* motor shaft + hub A */
+cyl(c,472,330,90,20,'#aeb6bf','#59616b');hub(c,560,298,42,84,S.th,'#8e98a3','#3f4750',0);
+c.restore();
+/* pump side */
+const tilt=S.broke?.0:Math.min(Math.max(v-1.5,0)/18,1)*.09*Math.sin(w*t);
+c.save();c.translate(px,py);
+/* pump hub + shaft */
+if(!S.broke){c.fillStyle='#e0662a';for(let k=0;k<3;k++){const f=S.th+k*2.1;c.globalAlpha=.6+.4*Math.cos(f);c.fillRect(602,306+k*24+4*Math.sin(f),10,20)}c.globalAlpha=1}
+hub(c,612,298,42,84,S.broke?S.thp:S.th,'#8e98a3','#3f4750',tilt);
+cyl(c,652,331,78,18,'#aeb6bf','#59616b');
+/* bearing frame + pedestal */
+c.fillStyle='#24543f';c.fillRect(740,372,110,66);cyl(c,728,296,124,88,'#2f7d5b','#163f2d');c.fillStyle='#1b4a35';c.fillRect(760,290,16,8);c.fillRect(806,290,16,8);
+/* volute */
+const vg=c.createRadialGradient(915,310,20,945,335,130);vg.addColorStop(0,'#3a9a70');vg.addColorStop(1,'#163f2d');c.fillStyle=vg;c.beginPath();c.arc(945,335,112,0,Math.PI*2);c.fill();
+c.fillStyle='#2f7d5b';c.beginPath();c.arc(945,335,64,0,Math.PI*2);c.fill();c.fillStyle='#24543f';for(let k=0;k<12;k++){const f=k*Math.PI/6;c.beginPath();c.arc(945+100*Math.cos(f),335+100*Math.sin(f),4.5,0,7);c.fill()}
+c.save();c.translate(945,335);c.rotate(S.thp);c.strokeStyle='#1b4a35';c.lineWidth=4;for(let k=0;k<5;k++){c.rotate(Math.PI*2/5);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(26,-8,46,-30);c.stroke()}c.restore();
+c.fillStyle='#163f2d';c.fillRect(905,430,80,10);c.fillStyle='#1d4a36';c.fillRect(915,410,60,22);
+/* discharge + suction pipes */
+cyl(c,975,150,52,110,'#5b6570','#2a3038');c.fillStyle='#454e58';c.fillRect(965,146,72,12);c.fillRect(965,244,72,12);
+c.save();c.translate(1052,335);c.rotate(Math.PI/2);cyl(c,-28,-110,56,170,'#5b6570','#2a3038');c.restore();c.fillStyle='#454e58';c.fillRect(1050,301,12,68);c.fillRect(1140,301,12,68);
+c.restore();
+/* coupling guard (intact) */
+if(!S.broke){c.save();c.translate((mx+px)/2,(my+py)/2);c.fillStyle='rgba(242,194,48,.88)';c.beginPath();c.roundRect(540,278,132,124,6);c.fill();
+c.strokeStyle='#b58e14';c.lineWidth=2;for(let x=552;x<664;x+=12){c.beginPath();c.moveTo(x,288);c.lineTo(x,392);c.stroke()}
+c.fillStyle='#1b1f24';c.globalAlpha=.55;c.fillRect(556,296,100,88);c.globalAlpha=1;c.restore();
+/* see-through window over coupling */
+c.save();c.beginPath();c.rect(556+(mx+px)/2,296+(my+py)/2,100,88);c.clip();c.save();c.translate(mx,my);hub(c,560,298,42,84,S.th,'#8e98a3','#3f4750',0);c.restore();c.save();c.translate(px,py);
+c.fillStyle='#e0662a';for(let k=0;k<3;k++){const f=S.th+k*2.1;c.globalAlpha=.6+.4*Math.cos(f);c.fillRect(602,306+k*24+4*Math.sin(f),10,20)}c.globalAlpha=1;hub(c,612,298,42,84,S.th,'#8e98a3','#3f4750',tilt);c.restore();c.restore()}
+/* labels */
+if(!S.broke&&t<9){c.globalAlpha=Math.min(1,(9-t)/1.5);c.fillStyle='#8f98a3';c.font='15px "IBM Plex Sans",sans-serif';c.textAlign='center';c.fillText('Motor',322,520);c.fillText('Coupling',606,520);c.fillText('Pump',945,520);c.textAlign='left';c.globalAlpha=1}
+/* smoke */
+for(const m of S.smoke){c.fillStyle=`rgba(120,128,138,${.35*(1-m.age/m.life)})`;c.beginPath();c.arc(m.x,m.y,m.r,0,7);c.fill()}
+/* debris */
+for(const p of S.parts){if(p.k==='spark'){c.strokeStyle=p.c;c.globalAlpha=Math.max(0,Math.min(1,p.life*2));c.lineWidth=2;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*.025,p.y-p.vy*.025);c.stroke();c.globalAlpha=1;continue}
+c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.c;if(p.k==='bolt'){c.fillRect(-p.w/2,-2.5,p.w,5);c.fillStyle='#7f8892';c.fillRect(-p.w/2-3,-4,5,8)}else if(p.k==='chunk'){c.beginPath();c.moveTo(-p.w/2,-p.h/2);c.lineTo(p.w/2,-p.h/3);c.lineTo(p.w/3,p.h/2);c.lineTo(-p.w/2,p.h/3);c.fill()}else{c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.strokeStyle='#b58e14';c.lineWidth=2;c.strokeRect(-p.w/2,-p.h/2,p.w,p.h)}c.restore()}
+c.setTransform(D,0,0,D,0,0);if(S.flash>0){c.fillStyle=`rgba(255,240,210,${S.flash*.7})`;c.fillRect(0,0,W,H)}
+/* time banner */
+c.fillStyle='#8f98a3';c.font='12.5px "IBM Plex Mono",monospace';c.textAlign='right';c.fillText('time compressed · 1 s ≈ 1 week',W-14,H-14);c.textAlign='left'}
+function dash(){const t=S.t,v=vAt(t),z=S.broke?3:zOf(v),x1=Math.min(v*.55+.25,8),x2=v>1?Math.min(v*.82,16):v*.3;
+$('iv').textContent=S.broke?'– –':v.toFixed(v<10?2:1);$('iday').textContent='Day '+Math.round(Math.min(t,TB)*7);$('itemp').textContent=Math.round(45+Math.min(t/TB,1)**2*52)+' °C';
+$('i1x').textContent=S.broke?'–':x1.toFixed(1);$('i2x').textContent=S.broke?'–':x2.toFixed(1);$('imk').style.left=Math.min(v/10.65*100,99.5)+'%';
+const st=$('ist'),zz=ZN[z],c2=zz[3];st.style.borderColor=c2;st.style.background=c2+'1f';st.style.color='#e6e9ed';
+st.innerHTML=S.broke?`<b style="color:${c2}">Breakdown</b>Coupling failed. Machine tripped. Unplanned downtime.`:`<b style="color:${c2}">Zone ${zz[0]} · ${zz[1]}</b>${zz[2]}`;
+/* waveform */
+const r=devicePixelRatio||1,w=wf.clientWidth,h=wf.clientHeight;if(wf.width!==Math.round(w*r)){wf.width=Math.round(w*r);wf.height=Math.round(h*r)}const c=wf.getContext('2d');c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);
+c.strokeStyle='#22262c';c.beginPath();c.moveTo(0,h/2);c.lineTo(w,h/2);c.stroke();c.strokeStyle=S.broke?'#f06a74':'#5fa3f7';c.lineWidth=1.4;c.beginPath();const sc2=(h/2-6)/14;
+for(let i=0;i<=w;i+=2){const ph=i/w*Math.PI*2*6+t*9,y=S.broke?(Math.random()-.5)*h*.15:x1*Math.sin(ph)+x2*Math.sin(2*ph-1)+(z>=2?R(-.3,.3)*v*.12:0);c[i?'lineTo':'moveTo'](i,h/2-y*sc2)}c.stroke();
+c.fillStyle='#8f98a3';c.font='11px "IBM Plex Mono",monospace';c.fillText('waveform · 6 revs',6,13)}
+function size(){const r=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}return [W,H,r]}
+function frame(now){if(!IN.classList.contains('open')){raf=null;return}const dt=Math.min((now-last)/1000||0,1/20);last=now;step(dt);const [W,H,r]=size(),c=cv.getContext('2d');c.save();c.scale(r,r);scene(c,W,H);c.restore();dash();raf=requestAnimationFrame(frame)}
+function play(){reset();END.classList.remove('show');IN.classList.add('open');document.body.style.overflow='hidden';last=performance.now();if(!raf)raf=requestAnimationFrame(frame)}
+function close(){IN.classList.remove('open');document.body.style.overflow='';try{sessionStorage.setItem('cm-intro','1')}catch(e){}}
+$('iskip').addEventListener('click',close);$('ienter').addEventListener('click',close);$('ireplay').addEventListener('click',play);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&IN.classList.contains('open'))close()});
+document.querySelectorAll('[data-intro]').forEach(b=>b.addEventListener('click',play));
+window.cmIntroSeek=t=>{reset();for(let i=0;i<t*60;i++)step(1/60);const [W,H,r]=size(),c=cv.getContext('2d');c.save();c.scale(r,r);scene(c,W,H);c.restore();dash()};
+if(IN.classList.contains('open'))play();
+}
 }
 </script>
 </body>
