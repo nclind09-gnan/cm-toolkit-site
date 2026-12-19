@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vibration Analysis Basics</title>
+<meta name="description" content="Learn machinery vibration analysis from first principles: units, waveforms, FFT spectra, phase, ISO 10816 severity, resonance and common faults, with interactive tools.">
+<meta name="claude:search" content="A learning website on the basics of machinery vibration analysis for condition monitoring: units, amplitude, frequency, phase, FFT spectrum, sensors, measurement points, ISO 10816 severity chart, resonance and common faults. Interactive simulated oscilloscope, unit converter, FFT settings calculator, severity checker and resonance curve on a dark field-instrument style page. Also called a vibration analysis tutorial, CAT I study guide or condition monitoring primer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0f1113);--card:light-dark(#fff,#16191d);--sunk:light-dark(#f3f4f2,#121417);--line:light-dark(#e1e1db,#24282e);--line2:light-dark(#cbcbc3,#353b43);--ink:light-dark(#15171b,#e8eaed);--mut:light-dark(#5a606a,#9aa1ab);--acc:light-dark(#0e6b43,#4ccb74);--acc2:light-dark(#0a5534,#6fdc92);--on:light-dark(#fff,#0b0d0f);--blue:light-dark(#2361c4,#5fa3f7);--amb:light-dark(#b8780a,#f2a93b);--red:light-dark(#b3333d,#f06a74);--vio:light-dark(#6847c2,#ab86f5);--band:light-dark(#f6f7f5,#14171b);--sh:0 1px 2px rgb(16 18 22/.05),0 10px 28px -16px rgb(16 18 22/.18);--hf:"Archivo","IBM Plex Sans",system-ui,sans-serif}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--hf);font-stretch:88%;font-weight:700;line-height:1.08;margin:0 0 .5em;letter-spacing:-.01em}h2{font-size:clamp(27px,3.2vw,34px)}h3{font-size:18px;font-stretch:94%;font-weight:650;letter-spacing:0}
+p{margin:0 0 1em;max-width:68ch}a{color:var(--acc)}b,strong{font-weight:600}.mono,output,.num{font-family:"IBM Plex Mono",ui-monospace,monospace}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:84px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}section{padding:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px;box-shadow:var(--sh)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:28px;align-items:start}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+button,select,input{font:inherit;color:inherit}button,select,input[type=number]{min-height:44px;border-radius:4px;border:1px solid var(--line2);background:var(--card);padding:8px 14px;font-size:15px;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s,transform .08s}
+button:hover,select:hover{border-color:var(--mut)}button:active{transform:translateY(1px)}select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 17px) 19px,calc(100% - 12px) 19px;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+input[type=number]{cursor:text;width:100%;font-family:"IBM Plex Mono",monospace;font-size:16px}input[type=number]:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent);outline:0}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}button.on{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+label{display:block;font-size:13.5px;color:var(--mut);margin-bottom:5px;font-weight:500}.note{font-size:13px;color:var(--mut);line-height:1.5}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:600;border-bottom-color:var(--line2)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:4px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--card);transition:background .15s,border-color .15s,transform .08s}
+.btn:hover{border-color:var(--mut)}.btn:active{transform:translateY(1px)}.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}.btn.pri:hover{background:var(--acc2);border-color:var(--acc2)}.btn .ic{width:18px;height:18px}
+kbd{font:12px "IBM Plex Mono",monospace;border:1px solid var(--line2);border-bottom-width:2px;border-radius:3px;padding:0 5px;color:var(--mut);background:var(--card)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h4l2.5-6 4.5 13 3-9 1.5 2H22"/></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3.5 15.5 15.5 3.5l5 5-12 12z"/><path d="m7 12 2 2M10 9l1.5 1.5M13 6l2 2"/></symbol>
+<symbol id="i-amp" viewBox="0 0 24 24"><path d="M2 12c2.5-7 5-7 7.5 0s5 7 7.5 0 3.5-4 5-4"/><path d="M2 4.5h6" stroke-dasharray="2 2"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-phase" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 12h8.5M12 12l6-6"/><path d="M16.2 12a4.2 4.2 0 0 0-1.2-3"/></symbol>
+<symbol id="i-spectrum" viewBox="0 0 24 24"><path d="M3 20.5h18M5.5 20V13M9.5 20V5M13.5 20v-9M17.5 20v-4.5"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 7h11M18 7h3M3 17h4M11 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-sensor" viewBox="0 0 24 24"><path d="M8 3.5h8l3.5 6-3.5 6H8l-3.5-6z"/><circle cx="12" cy="9.5" r="2"/><path d="M12 15.5v3a2 2 0 0 0 2 2h5"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="M3.5 16.5a8.5 8.5 0 1 1 17 0"/><path d="m12 16.5 4.5-5"/><path d="M6.5 16.5h1M16.5 16.5h1M12 8.5v1"/></symbol>
+<symbol id="i-spring" viewBox="0 0 24 24"><path d="M12 2.5v2M8 4.5h8M8 4.5l8 2.5-8 2.5 8 2.5-8 2.5h8M12 14.5v1.5"/><rect x="8" y="16" width="8" height="5.5" rx=".5"/></symbol>
+<symbol id="i-bearing" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="5.5" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/><circle cx="12" cy="18.5" r="1.2"/><circle cx="5.5" cy="12" r="1.2"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5V5a1.5 1.5 0 0 1 1.5-1.5H20v14H5.5A1.5 1.5 0 0 0 4 19a1.5 1.5 0 0 0 1.5 1.5H20"/><path d="M8.5 7.5h7"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3.5 7h17M3.5 12h17M3.5 17h11"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+</svg>
+<style>
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 96%,transparent);border-bottom:1px solid var(--line)}
+.bar{position:relative;display:flex;align-items:center;gap:6px;height:64px}.logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);margin-right:auto}
+.logo svg{width:32px;height:32px;flex:none}.logo b{font:700 19px/1 var(--hf);font-stretch:85%;letter-spacing:-.01em}.logo span{display:block;font-size:12px;color:var(--mut);font-weight:500;margin-top:3px}
+.nav{display:flex;align-items:center;gap:2px}.nav>div{position:relative}.nav>div:first-child{position:static}.nb{display:inline-flex;align-items:center;gap:5px;min-height:40px;border:0;background:none;padding:8px 12px;border-radius:4px;font-size:15px;font-weight:500;color:var(--ink);text-decoration:none}
+.nb:hover,.nb[aria-expanded=true]{background:var(--sunk)}.nb .ic{width:16px;height:16px;transition:transform .2s}.nb[aria-expanded=true] .ic{transform:rotate(180deg)}
+.dd{position:absolute;top:calc(100% + 10px);left:0;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 18px 48px -18px rgb(16 18 22/.35);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .16s,transform .16s;z-index:30}
+.dd{visibility:hidden}.dd.open{opacity:1;transform:none;pointer-events:auto;visibility:visible}.mega{left:auto;right:24px;top:calc(100% - 2px);width:min(860px,calc(100vw - 48px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 22px;padding:22px 24px}
+.mega h4{display:flex;align-items:center;gap:8px;margin:6px 0 6px;font:600 12.5px "IBM Plex Sans",sans-serif;color:var(--mut)}.mega h4 .ic{width:16px;height:16px;color:var(--acc)}
+.mega a,.tl a{display:block;padding:8px 10px;margin:0 -10px;border-radius:4px;text-decoration:none;color:var(--ink);font-weight:500;font-size:14.5px;line-height:1.35}.mega a small,.tl a small{display:block;color:var(--mut);font-weight:400;font-size:13px;margin-top:2px}
+.mega a:hover,.tl a:hover{background:var(--sunk)}.tl{width:300px;padding:10px 18px}.tl a{display:flex;gap:12px;align-items:flex-start}.tl .ic{margin-top:2px;color:var(--acc)}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;border-radius:4px}.ib:hover{background:var(--sunk)}
+.sbtn{display:flex;align-items:center;gap:10px;min-height:38px;padding:6px 8px 6px 12px;margin-left:10px;width:210px;border:1px solid var(--line2);background:var(--bg);color:var(--mut);font-size:14px;border-radius:4px}.sbtn span{margin-right:auto}.sbtn .ic{width:17px;height:17px}
+#mb{display:none}@media(max-width:960px){.nav,.sbtn{display:none}#mb,#sb2{display:inline-flex}}@media(min-width:961px){#sb2{display:none}}
+#shade{position:fixed;inset:0;background:rgb(10 12 14/.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}#shade.open{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;bottom:0;right:0;width:min(360px,90vw);background:var(--card);z-index:41;transform:translateX(102%);transition:transform .25s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;visibility:hidden;box-shadow:-20px 0 50px -20px rgb(0 0 0/.3)}
+#drawer.open{transform:none;visibility:visible}#drawer .dh{display:flex;justify-content:space-between;align-items:center;padding:10px 10px 10px 20px;border-bottom:1px solid var(--line);font:700 17px var(--hf);font-stretch:88%}
+#dl{overflow-y:auto;padding:8px 12px 24px}#dl h4{display:flex;align-items:center;gap:8px;font:600 12.5px "IBM Plex Sans",sans-serif;color:var(--mut);margin:16px 8px 4px}#dl h4 .ic{width:16px;height:16px;color:var(--acc)}
+#dl a{display:flex;align-items:center;min-height:46px;padding:8px 10px;border-radius:4px;color:var(--ink);text-decoration:none;font-size:15.5px}#dl a:hover{background:var(--sunk)}#dl a.cur{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);font-weight:600}
+#sd{position:fixed;inset:0;z-index:50;display:none;background:rgb(10 12 14/.5);padding:9vh 16px 16px}#sd.open{display:block;animation:fd .15s}@keyframes fd{from{opacity:0}}
+#sd .panel{max-width:620px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 30px 80px -20px rgb(0 0 0/.5);overflow:hidden;animation:pu .18s cubic-bezier(.2,.8,.2,1)}@keyframes pu{from{transform:translateY(-8px);opacity:0}}
+#sd .sf{display:flex;align-items:center;gap:12px;padding:0 10px 0 18px;border-bottom:1px solid var(--line)}#sd .sf .ic{color:var(--mut)}#q{flex:1;border:0;background:none;min-height:60px;font-size:17px;outline:0}
+#res{list-style:none;margin:0;padding:8px;max-height:56vh;overflow-y:auto}#res a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:4px;text-decoration:none;color:var(--ink);font-weight:500}#res a:hover,#res a:focus{background:var(--sunk);outline:0}
+#res a span{margin-left:auto;font-size:12.5px;color:var(--mut);font-weight:400}#res .ic{color:var(--acc)}#res .hd{font-size:12.5px;color:var(--mut);padding:8px 12px 4px}.sfoot{display:flex;gap:16px;padding:10px 18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+</style>
+<header><div class="wrap bar">
+<a class="logo" href="#" aria-label="CM Toolkit, home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="var(--ink)"/><path d="M5 17h4.5l2.7-7.5 4.6 14 3.2-9.5 1.8 3H27" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><div><b>CM Toolkit</b><span>Vibration analysis basics</span></div></a>
+<nav class="nav" aria-label="Main">
+<div><button type="button" class="nb" aria-expanded="false" aria-controls="dd-topics">Topics<svg class="ic"><use href="#i-chev"/></svg></button><div class="dd mega" id="dd-topics"></div></div>
+<div><button type="button" class="nb" aria-expanded="false" aria-controls="dd-tools">Tools<svg class="ic"><use href="#i-chev"/></svg></button><div class="dd tl" id="dd-tools"></div></div>
+<div><a class="nb" href="#severity">Severity chart</a></div><div><a class="nb" href="#glossary">Glossary</a></div>
+</nav>
+<button type="button" class="sbtn" data-search><svg class="ic"><use href="#i-search"/></svg><span>Search topics</span><kbd>/</kbd></button>
+<button type="button" class="ib" id="sb2" data-search aria-label="Search topics"><svg class="ic"><use href="#i-search"/></svg></button>
+<button type="button" class="ib" id="mb" aria-controls="drawer" aria-expanded="false" aria-label="Open menu"><svg class="ic" style="width:24px;height:24px"><use href="#i-menu"/></svg></button>
+</div></header>
+<div id="shade"></div>
+<nav id="drawer" aria-label="Topics" aria-hidden="true"><div class="dh">Topics<button type="button" class="ib" id="mc" aria-label="Close menu"><svg class="ic"><use href="#i-x"/></svg></button></div><div id="dl"></div></nav>
+<div id="sd" role="dialog" aria-modal="true" aria-label="Search topics"><div class="panel"><div class="sf"><svg class="ic"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search: RMS, crest factor, 2×, bearing…" aria-label="Search topics" autocomplete="off"><button type="button" class="ib" id="sx" aria-label="Close search"><svg class="ic"><use href="#i-x"/></svg></button></div><ul id="res" aria-live="polite"></ul><div class="sfoot"><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div></div></div>
+
+<style>
+.home{display:block}body.in-topic .home{display:none}body:not(.in-topic) #doc{display:none}
+.hero{padding:56px 0 64px;border-bottom:1px solid var(--line);background:var(--card)}.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:56px;align-items:center}
+.hero h1{font-size:clamp(36px,4.6vw,54px);font-stretch:82%;line-height:1.02;letter-spacing:-.02em;margin-bottom:18px;max-width:13ch}
+.kick{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);margin-bottom:22px}.kick i{width:22px;height:2px;background:var(--acc)}
+.lead{font-size:18px;color:var(--mut);max-width:46ch;margin-bottom:26px}.cta{display:flex;flex-wrap:wrap;gap:10px}
+.facts{display:flex;gap:0;margin-top:34px;border-top:1px solid var(--line);padding-top:18px}.facts div{padding-right:26px;margin-right:26px;border-right:1px solid var(--line)}.facts div:last-child{border:0}.facts b{display:block;font:600 24px "IBM Plex Mono",monospace;letter-spacing:-.02em}.facts span{font-size:13px;color:var(--mut)}
+.scope{background:#0d0f12;border:1px solid #23272d;border-radius:8px;padding:16px 16px 14px;color:#e8ecf1;position:relative;box-shadow:0 1px 0 #2c3138 inset,0 30px 60px -30px rgb(0 0 0/.55)}
+.scope canvas{display:block;width:100%;border-radius:3px;background:#12161b}.scope .row{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}
+.scope button{background:#171b20;border-color:#2c323a;color:#d5dae0;font-size:13.5px;min-height:38px;padding:6px 12px;border-radius:3px}.scope button:hover{border-color:#4b535e}.scope button.on{background:#4ccb74;color:#0b0d0f;border-color:#4ccb74}
+.read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #23272d;border-radius:4px;margin-top:10px}.read div{padding:8px 12px;font-size:12px;color:#8f98a3;border-right:1px solid #23272d}.read div:last-child{border:0}.read b{display:block;font:500 18px "IBM Plex Mono",monospace;color:#eef1f4;margin-top:1px}
+.cap{font-size:12.5px;color:#8f98a3;margin:2px 2px 7px}.scope .cap b{color:#4ccb74;font-weight:500}.sh{display:flex;justify-content:space-between;align-items:center;margin:-2px 0 12px;padding-bottom:12px;border-bottom:1px solid #23272d;font-size:12.5px;color:#8f98a3}.sh i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ccb74;margin-right:7px;vertical-align:1px}
+.scope .zoom{float:right;margin:-4px 0 0;font-size:12.5px;min-height:32px;padding:4px 10px}.scope .row{clear:both}
+.scope.busy canvas{opacity:.35;transition:opacity .1s}.scope.busy::after{content:"Acquiring 8192 samples…";position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font:500 13px "IBM Plex Mono",monospace;color:#cfd5dc;background:#0d0f12;border:1px solid #2c323a;padding:8px 14px;border-radius:3px}
+.blk{padding:64px 0;border-bottom:1px solid var(--line)}.bh{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:30px}.bh h2{margin:0}.bh p{margin:0;color:var(--mut);max-width:52ch}
+#map{display:grid;grid-template-columns:1.25fr 1fr 1fr;border-top:1px solid var(--ink)}#map .g{padding:22px 26px 18px 0;border-bottom:1px solid var(--line)}#map .g+.g{padding-left:26px;border-left:1px solid var(--line)}#map .g:nth-child(4){padding-left:0;border-left:0}#map .start{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px 24px;margin:18px 0 18px 26px;align-self:start}#map .start h3{font-size:16px}#map .start ol{margin:0;padding:0;list-style:none;counter-reset:s}#map .start li{display:flex;gap:12px;align-items:baseline;padding:7px 0}#map .start li::before{counter-increment:s;content:counter(s);font:500 12px "IBM Plex Mono",monospace;color:var(--acc);border:1px solid var(--line2);border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;flex:none}#map .start a{display:inline;border:0;padding:0;color:var(--ink);font-weight:500}#map .start a:hover{color:var(--acc)}
+#map h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:17px}#map h3 .ic{color:var(--acc)}#map h3 span{margin-left:auto;font:500 12px "IBM Plex Mono",monospace;color:var(--mut)}
+#map a{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-top:1px dashed var(--line);text-decoration:none;color:var(--ink)}#map a b{font-weight:500}#map a small{grid-column:1;color:var(--mut);font-size:13.5px}#map a .ic{grid-row:1/3;grid-column:2;align-self:center;width:16px;height:16px;color:var(--mut);transition:transform .15s,color .15s}#map a:hover .ic{transform:translateX(3px);color:var(--acc)}#map a:hover b{color:var(--acc)}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px}.feat{background:var(--ink);color:var(--bg);border-radius:6px;padding:28px;display:flex;flex-direction:column;gap:14px}.feat h3{font-size:24px;margin:0;color:inherit}.feat p{color:color-mix(in srgb,var(--bg) 72%,transparent);margin:0}
+.feat .zs{display:flex;height:30px;border-radius:3px;overflow:visible;font:600 12px "IBM Plex Mono",monospace}.feat .zs i:first-of-type{border-radius:3px 0 0 3px}.feat .zs i:last-child{border-radius:0 3px 3px 0}.feat .zs i{display:flex;align-items:center;padding-left:8px;color:#0b0d0f;font-style:normal}.feat .ex{margin-top:auto;padding-top:18px;border-top:1px solid color-mix(in srgb,var(--bg) 18%,transparent)}.feat .ex span{display:block;font-size:13px;color:color-mix(in srgb,var(--bg) 62%,transparent)}.feat .ex b{font:600 22px var(--hf);font-stretch:88%;color:#f2a93b}.feat .zs{margin-top:4px}
+.feat .btn{align-self:flex-start;background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.tlist{border-top:1px solid var(--line)}.tlist a{display:grid;grid-template-columns:40px 1fr auto;gap:2px 16px;align-items:center;padding:16px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);transition:background .15s}.tlist a:hover{background:var(--card)}
+.tlist .ti{grid-row:1/3;width:40px;height:40px;border:1px solid var(--line2);border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--acc);background:var(--card)}.tlist b{font-weight:600}.tlist small{grid-column:2;color:var(--mut);font-size:13.5px}.tlist .go{grid-row:1/3;grid-column:3;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}.tlist a:hover .go{color:var(--acc)}
+.ref{background:#fff;color:var(--ink);padding:64px 0;border-bottom:1px solid var(--line)}.ref .bh p{color:var(--mut)}.fx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:6px;background:var(--card);box-shadow:var(--sh)}.fx div{padding:20px 20px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.fx div:nth-child(4n){border-right:0}.fx div:nth-last-child(-n+4){border-bottom:0}
+.fx b{display:block;font:500 19px "IBM Plex Mono",monospace;color:var(--ink);margin-bottom:6px;letter-spacing:-.01em}.fx b em{font-style:normal;color:var(--acc)}.fx span{font-size:13.5px;color:var(--mut)}
+@media(max-width:960px){.hero .wrap,.tools{grid-template-columns:1fr;gap:36px}#map{grid-template-columns:1fr 1fr}#map .start{margin:18px 0 0 20px}#map .g:nth-child(n){padding:20px 20px 16px 0;border-left:0}#map .g:nth-child(even){padding-left:20px;border-left:1px solid var(--line)}.fx{grid-template-columns:1fr 1fr}.fx div:nth-child(n){border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.fx div:nth-child(2n){border-right:0}.fx div:nth-last-child(-n+2){border-bottom:0}}
+@media(max-width:600px){.hero{padding:34px 0 40px}.wrap{padding:0 18px}#map{grid-template-columns:1fr}#map .g:nth-child(n){padding:18px 0 12px;border-left:0}#map .start{margin:18px 0 0}.bh{display:block}.bh p{margin-top:8px}.blk,.ref{padding:44px 0}.facts div{padding-right:16px;margin-right:16px}.facts b{font-size:20px}.read b{font-size:15px}.read div{padding:7px 8px}.fx b{font-size:16px}}
+</style>
+<div class="home">
+<div class="hero" id="top"><div class="wrap">
+<div>
+<p class="kick"><i></i>A field guide for condition monitoring</p>
+<h1>Read a machine by the way it shakes.</h1>
+<p class="lead">Units, waveforms, spectra, phase and severity, explained from first principles. Every idea comes with a working instrument you can change and watch.</p>
+<div class="cta"><a class="btn pri" href="#what">Start with the fundamentals<svg class="ic"><use href="#i-arrow"/></svg></a><a class="btn" href="#fft">Open the signal builder</a></div>
+<div class="facts"><div><b>13</b><span>topics</span></div><div><b>10</b><span>working tools</span></div><div><b>Free</b><span>no sign-up</span></div></div>
+</div>
+<figure class="scope" style="margin:0" aria-label="Simulated vibration analyser">
+<div class="sh"><span><i></i>Motor · 1480 rpm · velocity</span><span>Simulated</span></div>
+<div class="cap">Time waveform · mm/s</div>
+<canvas id="hw" height="150"></canvas>
+<div class="cap" style="margin-top:12px">Spectrum · mm/s peak · orders of running speed</div>
+<canvas id="hs" height="170"></canvas>
+<div class="row" id="hp"></div>
+<div class="read" id="hr"></div>
+</figure>
+</div></div>
+
+<div class="blk"><div class="wrap">
+<div class="bh"><h2>The course, in five parts</h2><p>Work through in order, or jump straight to the topic you need on site today.</p></div>
+<div id="map"></div>
+</div></div>
+
+<div class="blk" style="background:var(--band)"><div class="wrap">
+<div class="bh"><h2>Tools you can use on the job</h2><p>Each one sits inside its topic, next to the explanation behind it.</p></div>
+<div class="tools">
+<div class="feat"><svg class="ic" style="width:28px;height:28px;color:#4ccb74"><use href="#i-gauge"/></svg><h3>Is this reading too high?</h3><p>Pick the machine class, enter the overall velocity, and see where it falls on the ISO 10816 chart.</p>
+<div class="ex"><span>Example · Class II motor · 3.2 mm/s RMS</span><b>Zone C · Unsatisfactory</b></div>
+<div class="zs" style="position:relative"><u style="position:absolute;left:30%;top:-5px;bottom:-5px;width:2px;background:#fff"></u><i style="flex:1.12;background:#4ccb74">A</i><i style="flex:1.68;background:#5fa3f7">B</i><i style="flex:4.3;background:#f2a93b">C</i><i style="flex:3.55;background:#f06a74">D</i></div>
+<a class="btn" href="#severity">Open the severity checker<svg class="ic"><use href="#i-arrow"/></svg></a></div>
+<div class="tlist">
+<a href="#units"><span class="ti"><svg class="ic"><use href="#i-swap"/></svg></span><b>Unit converter</b><small>Displacement, velocity and acceleration at any frequency</small><span class="go">Units<svg class="ic" style="width:16px"><use href="#i-arrow"/></svg></span></a>
+<a href="#fft"><span class="ti"><svg class="ic"><use href="#i-spectrum"/></svg></span><b>Signal builder</b><small>Mix 1×, 2×, harmonics and impacts; see waveform and FFT</small><span class="go">Spectrum<svg class="ic" style="width:16px"><use href="#i-arrow"/></svg></span></a>
+<a href="#settings"><span class="ti"><svg class="ic"><use href="#i-sliders"/></svg></span><b>FFT setup calculator</b><small>Resolution, record time and sample rate from Fmax and lines</small><span class="go">FFT setup<svg class="ic" style="width:16px"><use href="#i-arrow"/></svg></span></a>
+<a href="#resonance"><span class="ti"><svg class="ic"><use href="#i-spring"/></svg></span><b>Mass and spring simulator</b><small>Set mass and stiffness, find f<sub>n</sub>, check the margin to running speed</small><span class="go">Resonance<svg class="ic" style="width:16px"><use href="#i-arrow"/></svg></span></a>
+<a href="#frequency"><span class="ti"><svg class="ic"><use href="#i-clock"/></svg></span><b>Speed to frequency</b><small>rpm to Hz and CPM for 0.5× up to 10×</small><span class="go">Frequency<svg class="ic" style="width:16px"><use href="#i-arrow"/></svg></span></a>
+</div></div></div></div>
+
+<div class="ref"><div class="wrap">
+<div class="bh"><h2>Quick reference</h2><p>The relationships used most in the field. Each is explained in its topic.</p></div>
+<div class="fx">
+<div><b>v = <em>2πf</em> · d</b><span>Velocity from displacement</span></div>
+<div><b>a = <em>2πf</em> · v</b><span>Acceleration from velocity</span></div>
+<div><b>RMS = <em>0.707</em> · pk</b><span>For a pure sine wave</span></div>
+<div><b>CF = pk / RMS</b><span>Crest factor; 1.41 for a sine</span></div>
+<div><b>Hz = rpm / <em>60</em></b><span>Running speed, 1×</span></div>
+<div><b>Δf = Fmax / LOR</b><span>Spectrum resolution</span></div>
+<div><b>f<sub>s</sub> = <em>2.56</em> · Fmax</b><span>Analyser sample rate</span></div>
+<div><b>ω<sub>n</sub> = √(k / m)</b><span>Natural frequency, rad/s</span></div>
+</div></div></div>
+</div>
+
+<style>
+#doc{max-width:1240px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px}
+#side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 64px);overflow-y:auto;padding:28px 0 40px;border-right:1px solid var(--line)}
+#side h4{display:flex;align-items:center;gap:8px;font:600 12.5px "IBM Plex Sans",sans-serif;color:var(--mut);margin:18px 0 4px}#side h4:first-child{margin-top:0}#side h4 .ic{width:15px;height:15px;color:var(--acc)}
+#side a{display:block;padding:6px 12px 6px 23px;margin-right:16px;border-radius:3px;color:var(--ink);text-decoration:none;font-size:14.5px;line-height:1.35;position:relative}#side a:hover{background:var(--sunk)}
+#side a.cur{color:var(--acc);font-weight:600;background:color-mix(in srgb,var(--acc) 9%,transparent)}#side a.cur::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;background:var(--acc)}
+#topics{padding:32px 0 64px}.topic{display:none}.topic.show{display:block;animation:fd .2s}.topic>.wrap{max-width:none;padding:0}
+.crumb{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mut);margin:0 0 12px}.crumb a{color:var(--mut);text-decoration:none}.crumb a:hover{color:var(--acc)}.crumb .ic{width:15px;height:15px}
+.topic h2{font-size:clamp(28px,3.4vw,38px);font-stretch:84%;letter-spacing:-.015em;padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+.topic .grid2>div>h2{border:0;padding:0}.topic ul{padding-left:20px}.topic li{margin-bottom:6px}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:48px;padding-top:24px;border-top:1px solid var(--line)}.pn a{display:block;border:1px solid var(--line);border-radius:4px;padding:14px 18px;text-decoration:none;color:var(--ink);font-weight:500;background:var(--card);transition:border-color .15s}.pn a:hover{border-color:var(--acc)}.pn a small{display:block;color:var(--mut);font-weight:400;font-size:13px;margin-bottom:2px}.pn a.nx{text-align:right;grid-column:2}
+@media(max-width:960px){#doc{display:block;padding:0 18px}#side{display:none}#topics{padding-top:22px}.pn{grid-template-columns:1fr}.pn a.nx{grid-column:1}}
+</style>
+<main id="doc"><aside id="side" aria-label="Topics"></aside><div id="topics">
+
+<style>.pf{display:grid;gap:8px;margin:18px 0}.pf div{display:flex;align-items:center;gap:12px}.pf span{height:34px;border-radius:6px;display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:600;color:#0e1116;white-space:nowrap}.pf em{font-style:normal;color:var(--mut);font-size:14px}</style>
+<section class="topic" id="what"><div class="wrap grid2">
+<div><h2>Why measure vibration</h2>
+<p>Every rotating machine vibrates. A healthy machine has a small, steady vibration pattern. When something goes wrong (unbalance, misalignment, a loose foot, a worn bearing) the forces inside the machine change, and the vibration changes with them, usually weeks or months before the machine fails.</p>
+<p>Condition monitoring uses this. Measure the same points regularly, compare against the machine's own baseline and against standards, and plan the repair for a convenient shutdown instead of a breakdown.</p>
+<p>The time between the first detectable sign (point P) and functional failure (point F) is the <b>P–F interval</b>. Vibration analysis catches faults early in that interval, which leaves time to plan.</p></div>
+<div class="card"><h3>What shows up first, as a fault develops</h3>
+<div class="pf">
+<div><span style="width:30%;background:var(--acc)">Ultrasound</span><em>earliest, very high frequency</em></div>
+<div><span style="width:48%;background:var(--blue)">Vibration analysis</span><em>early, and tells you which fault</em></div>
+<div><span style="width:64%;background:var(--vio)">Oil analysis</span><em>wear particles appear</em></div>
+<div><span style="width:78%;background:var(--amb)">Audible noise</span><em>you can hear it</em></div>
+<div><span style="width:88%;background:var(--red)">Heat</span><em>touch-hot, near the end</em></div>
+</div><p class="note">Typical order along the P–F curve. Exact timing depends on the fault and the machine.</p></div>
+</div></section>
+
+<style>.conv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}.outs div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.outs b{display:block;font:600 22px "IBM Plex Mono",monospace}.outs small{color:var(--mut)}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:8px}.trio .card h3{color:var(--acc)}</style>
+<section class="topic" id="units"><div class="wrap">
+<h2>Displacement, velocity and acceleration</h2>
+<p>The same vibration can be described three ways. They are linked by frequency: for a sine wave at frequency <i>f</i>, velocity = 2π<i>f</i> × displacement, and acceleration = 2π<i>f</i> × velocity. So at low frequency displacement is large, and at high frequency acceleration is large.</p>
+<div class="trio">
+<div class="card"><h3>Displacement</h3><p>How far the surface moves. Units µm (or mils), usually peak-to-peak. Best below about 10 Hz and for shaft motion measured with proximity probes.</p></div>
+<div class="card"><h3>Velocity</h3><p>How fast it moves. Units mm/s (or in/s), usually RMS. Best for 10 Hz to 1 kHz, which covers most machine faults. ISO 10816 severity limits use it.</p></div>
+<div class="card"><h3>Acceleration</h3><p>How fast the velocity changes. Units g or m/s². Best above 1 kHz: bearing defects, gear mesh and impacts.</p></div>
+</div>
+<div class="card" style="margin-top:20px"><h3>One vibration, three numbers, across frequency</h3>
+<p>Hold the velocity constant and sweep the frequency. Displacement falls as frequency rises, and acceleration climbs. On log scales both are straight lines, one sloping down, one sloping up, crossing the flat velocity line at about 159 Hz, where all three have the same number (µm, mm/s and m/s², RMS).</p>
+<canvas id="lg" height="430" style="width:100%;display:block" aria-label="Log-log graph of displacement, velocity and acceleration against frequency at constant velocity, with the usual measurement range of each"></canvas>
+<div class="sl" style="margin-top:10px"><div><label for="lv">Velocity level <output id="lvo">4.5 mm/s RMS</output></label><input id="lv" type="range" min="0.5" max="20" step="0.1" value="4.5"></div>
+<div><label for="lf">Frequency <output id="lfo">25 Hz</output></label><input id="lf" type="range" min="-1" max="4" step="0.01" value="1.3979"></div></div>
+<div class="outs" id="lgo"></div>
+<p class="note" style="margin-top:10px">Bars under the graph: the solid part is where each measurement works best, the faint part where it still works. Below about 10 Hz acceleration is tiny and lost in noise; above about 1 kHz displacement is tiny.</p></div>
+<div class="card" style="margin-top:20px"><h3>The three waveforms: who leads, who lags</h3>
+<p>Take one vibration and draw it three ways. Velocity reaches its peak a quarter cycle (90°) <b>before</b> displacement, and acceleration peaks another 90° before velocity. So velocity <b>leads displacement by 90°</b>, acceleration <b>leads velocity by 90°</b>, and acceleration is 180° from displacement: when the surface is furthest out, it is being pulled back hardest.</p>
+<canvas id="dva" height="330" style="width:100%;display:block" aria-label="Displacement, velocity and acceleration waveforms with their 90 degree phase shifts"></canvas>
+<div class="sl" style="margin-top:10px"><div><label for="dvf">Frequency <output id="dvfo">25 Hz</output></label><input id="dvf" type="range" min="1" max="1000" step="1" value="25"></div>
+<div><label for="dvt">Mark a moment in the cycle <output id="dvto">90°</output></label><input id="dvt" type="range" min="0" max="720" step="5" value="90"></div></div>
+<div class="outs" id="dvo"></div>
+<p class="note" style="margin-top:10px">Each trace is scaled to the same height so the timing is easy to compare. The boxes give true sizes for 4.5 mm/s RMS velocity at the chosen frequency. Raise the frequency and acceleration grows while displacement shrinks.</p></div>
+<div class="card" style="margin-top:20px"><h3>Unit converter (single frequency)</h3>
+<div class="conv">
+<div><label for="cv">Value</label><input id="cv" type="number" value="4.5" step="any"></div>
+<div><label for="cu">Unit</label><select id="cu" style="width:100%"><option value="vr" selected>mm/s RMS</option><option value="vp">mm/s peak</option><option value="dpp">µm peak-to-peak</option><option value="gp">g peak</option><option value="ar">m/s² RMS</option></select></div>
+<div><label for="cf">Frequency</label><input id="cf" type="number" value="1480" step="any"></div>
+<div><label for="cfu">in</label><select id="cfu" style="width:100%"><option value="rpm">RPM / CPM</option><option value="hz">Hz</option></select></div>
+</div>
+<div class="outs" id="co"></div>
+<p class="note" style="margin-top:12px">Valid for one pure sine wave. A real signal has many frequencies, so convert each spectrum peak separately.</p></div>
+</div></section>
+
+<style>.amp svg{width:100%;height:auto}.amp text{font:13px "IBM Plex Sans",sans-serif;fill:var(--ink)}</style>
+<section class="topic" id="amplitude"><div class="wrap grid2 amp">
+<div><h2>Peak, peak-to-peak, RMS and crest factor</h2>
+<p><b>Peak</b> is the largest value from zero. <b>Peak-to-peak</b> is the full swing, top to bottom. <b>RMS</b> (root mean square) is the energy-based average, and for a pure sine it is 0.707 × peak.</p>
+<p><b>Crest factor</b> = peak ÷ RMS. A clean sine has 1.41. Sharp impacts, such as a damaged bearing, raise the peak without raising the RMS much, so a crest factor above about 3 to 5 is a warning sign. Late in a bearing's life the RMS rises too, and the crest factor can fall again.</p>
+<p>Always say which one you mean. "4.5 mm/s" means nothing until you add RMS or peak.</p></div>
+<div class="card"><svg viewBox="0 0 520 250" role="img" aria-label="Sine wave showing peak, peak-to-peak and RMS levels">
+<line x1="30" y1="125" x2="510" y2="125" stroke="var(--line)" stroke-width="2"/>
+<path id="sinep" fill="none" stroke="var(--blue)" stroke-width="3"/>
+<line x1="30" y1="35" x2="510" y2="35" stroke="var(--red)" stroke-dasharray="5 5"/><text x="400" y="28">Peak = 1.00</text>
+<line x1="30" y1="61" x2="510" y2="61" stroke="var(--acc)" stroke-dasharray="5 5"/><text x="400" y="78">RMS = 0.707</text>
+<line x1="70" y1="35" x2="70" y2="215" stroke="var(--amb)" stroke-width="2"/><path d="M64 43 70 35 76 43M64 207 70 215 76 207" fill="none" stroke="var(--amb)" stroke-width="2"/><text x="78" y="175">Peak-to-peak = 2.00</text>
+</svg></div>
+</div></section>
+
+<style>.ord{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:14px}.ord div{border:1px solid var(--line);border-radius:10px;padding:10px}.ord b{display:block;font:600 18px "IBM Plex Mono",monospace}.ord small{color:var(--mut)}</style>
+<section class="topic" id="frequency"><div class="wrap grid2">
+<div><h2>Frequency, speed and orders</h2>
+<p>Frequency says how often the motion repeats. It is the most useful clue in diagnosis, because each fault produces vibration at its own frequency.</p>
+<p>Units: <b>Hz</b> (cycles per second) and <b>CPM</b> (cycles per minute). CPM = Hz × 60. A shaft at 1480 rpm turns 24.7 times a second, so its running speed is 24.7 Hz.</p>
+<p><b>Orders</b> express frequency as a multiple of running speed: 1× is once per revolution, 2× twice, 0.5× once every two revolutions. Thinking in orders lets you compare machines at different speeds.</p>
+<p>For electrical faults in India's 50 Hz supply, watch 2 × line frequency = <span class="mono">100 Hz</span>.</p></div>
+<div class="card"><h3>Speed to frequency</h3>
+<label for="rpm">Shaft speed (rpm)</label><input id="rpm" type="number" value="1480" step="any">
+<div class="ord" id="ordo"></div></div>
+</div></section>
+
+<style>#phc,#dva{width:100%;display:block}</style>
+<section class="topic" id="phase"><div class="wrap grid2">
+<div><h2>Phase</h2>
+<p>Phase tells you <i>when</i> one vibration happens relative to another signal, in degrees from 0 to 360. It is measured against a once-per-revolution reference (a tachometer or keyphasor), or between two sensors.</p>
+<p>Amplitude and frequency tell you something is wrong. Phase helps you tell which fault it is, because each fault moves the machine in its own way:</p>
+<ul><li><b>Unbalance:</b> horizontal and vertical readings differ by about 90° on the same bearing.</li>
+<li><b>Misalignment:</b> about 180° across the coupling, often in the axial direction.</li>
+<li><b>Soft foot or a bent shaft:</b> phase jumps between points that should match.</li>
+<li><b>Resonance:</b> phase shifts by 90° as speed passes the natural frequency.</li></ul></div>
+<div class="card"><h3>Two sensors, one frequency</h3>
+<canvas id="phc" height="200" aria-label="Two sine waves with adjustable phase difference"></canvas>
+<label for="phs" style="margin-top:12px">Phase difference: <output id="pho">90°</output></label><input id="phs" type="range" min="0" max="360" value="90">
+<p class="note">Blue is sensor A. Amber is sensor B, lagging by the set angle.</p></div>
+</div></section>
+
+<style>.sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:4px 18px}.sl label{display:flex;justify-content:space-between;margin:6px 0 0}</style>
+<section class="topic" id="fft"><div class="wrap grid2">
+<div><h2>Time waveform and spectrum</h2>
+<p>The analyser records the <b>time waveform</b>: amplitude against time. Machine signals mix many frequencies, so the waveform is hard to read on its own.</p>
+<p>The <b>FFT</b> (Fast Fourier Transform) splits that waveform into its separate frequencies. The result is the <b>spectrum</b>: amplitude against frequency. Each peak points to a source, such as 1× for unbalance, 2× for misalignment, or a non-synchronous peak for a bearing.</p>
+<p>Use both. The spectrum finds the frequencies. The waveform shows impacts, rubs and beats that the spectrum smooths out. Build a signal here and see each view change.</p>
+<div class="card" style="margin-top:10px"><div class="sl" id="sliders"></div></div>
+</div>
+<figure class="scope" style="margin:0">
+<div class="cap">Time waveform · mm/s</div><canvas id="bw" height="160"></canvas>
+<div class="cap">Spectrum · mm/s peak · orders</div><canvas id="bs" height="190"></canvas>
+<div class="row" id="bp"></div><div class="read" id="br"></div>
+<figcaption class="note" style="color:#8c96a3;margin-top:8px">Simulated signal, Hanning window, 8192 samples.</figcaption>
+</figure>
+</div></section>
+
+<style>.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}</style>
+<section class="topic" id="settings"><div class="wrap grid2">
+<div><h2>Setting up the FFT</h2>
+<p><b>Fmax</b> is the highest frequency in the spectrum. Set it to cover the faults you are looking for: about 10× running speed for general faults, and higher for bearings and gears.</p>
+<p><b>Lines of resolution (LOR)</b> is how many frequency bins the spectrum is divided into. Resolution = Fmax ÷ LOR. More lines separate close peaks, but each record takes longer: time = LOR ÷ Fmax.</p>
+<p><b>Averaging</b> smooths random noise. <b>Overlap</b> reuses part of each record to save time. The <b>Hanning window</b> is the normal choice for machine data, because it reduces leakage between bins.</p>
+<p>The analyser samples at 2.56 × Fmax. This keeps it above the Nyquist limit (2 × Fmax) and leaves room for the anti-aliasing filter.</p></div>
+<div class="card"><h3>FFT calculator</h3>
+<div class="calc">
+<div><label for="fm">Fmax (Hz)</label><input id="fm" type="number" value="1000" step="any"></div>
+<div><label for="lr">Lines</label><select id="lr" style="width:100%"><option>400</option><option>800</option><option selected>1600</option><option>3200</option><option>6400</option><option>12800</option></select></div>
+<div><label for="av">Averages</label><input id="av" type="number" value="4" min="1"></div>
+<div><label for="ov">Overlap %</label><select id="ov" style="width:100%"><option value="0">0</option><option value="50" selected>50</option><option value="67">67</option></select></div>
+</div><div class="outs" id="fo"></div></div>
+</div></section>
+
+<style>.mt{display:grid;gap:10px;margin-top:10px}.mt div{display:grid;grid-template-columns:9em 1fr;gap:12px;align-items:center;font-size:15px}.mt i{display:block;height:22px;border-radius:5px;background:var(--acc)}.mt span{font:13px "IBM Plex Mono",monospace;color:var(--mut)}</style>
+<section class="topic" id="sensors"><div class="wrap">
+<h2>Sensors and mounting</h2>
+<div class="trio">
+<div class="card"><h3>Accelerometer</h3><p>A piezoelectric crystal that measures acceleration. Small, rugged and wide-band. The standard sensor for route data collection. A typical sensitivity is 100 mV/g. The analyser integrates the signal to get velocity.</p></div>
+<div class="card"><h3>Velocity transducer</h3><p>Measures velocity directly. Older designs used a coil and magnet. Today many are accelerometers with a built-in integrator. A good fit for 10 Hz to 1 kHz and for permanent velocity monitoring.</p></div>
+<div class="card"><h3>Proximity probe</h3><p>A non-contact eddy-current probe that measures shaft displacement relative to the bearing. It is used on sleeve-bearing turbomachinery for orbits and shaft centerline. A typical sensitivity is 8 mV/µm (200 mV/mil).</p></div>
+</div>
+<div class="card" style="margin-top:20px"><h3>Mounting sets the highest usable frequency</h3>
+<div class="mt" id="mt"></div>
+<p class="note" style="margin-top:12px">Typical upper limits for a general-purpose accelerometer. Check your own sensor's data sheet. Use the same mounting and the same spot every time, or the trend means nothing.</p></div>
+</div></section>
+
+<style>.mach{width:100%;height:auto}.mach text{font:14px "IBM Plex Sans",sans-serif;fill:var(--ink)}.mach .pt{font-weight:700;fill:#0e1116}</style>
+<section class="topic" id="points"><div class="wrap grid2">
+<div><h2>Measurement points and directions</h2>
+<p>Measure on the bearing housings, where the forces from the shaft pass into the frame. Avoid thin covers and guards.</p>
+<p>A common numbering starts at the driver's outboard (non-drive end) bearing as point 1, then the motor drive end (2), the driven machine's inboard (3) and outboard (4) bearings.</p>
+<p>At each point, take three directions: <b>H</b> horizontal, <b>V</b> vertical, and <b>A</b> axial (along the shaft). Unbalance shows mostly radially (H and V). Misalignment often shows strongly in the axial direction.</p>
+<p>Mark the spots with paint or install mounting pads, so every reading is taken in the same place.</p></div>
+<div class="card"><svg class="mach" viewBox="0 0 560 300" role="img" aria-label="Motor driving a pump, with bearing points 1 to 4 and H, V, A directions at point 1">
+<rect x="20" y="250" width="520" height="14" rx="3" fill="var(--line)"/>
+<rect x="40" y="110" width="200" height="130" rx="14" fill="var(--band)" stroke="var(--mut)" stroke-width="2"/>
+<g stroke="var(--line)" stroke-width="3"><line x1="80" y1="118" x2="80" y2="232"/><line x1="110" y1="118" x2="110" y2="232"/><line x1="140" y1="118" x2="140" y2="232"/><line x1="170" y1="118" x2="170" y2="232"/><line x1="200" y1="118" x2="200" y2="232"/></g>
+<text x="105" y="100">Motor</text>
+<rect x="240" y="168" width="140" height="14" fill="var(--mut)"/><rect x="292" y="154" width="34" height="42" rx="4" fill="var(--amb)"/><text x="276" y="220">Coupling</text>
+<rect x="380" y="130" width="40" height="100" rx="6" fill="var(--band)" stroke="var(--mut)" stroke-width="2"/>
+<circle cx="470" cy="175" r="58" fill="var(--band)" stroke="var(--mut)" stroke-width="2"/><text x="452" y="100">Pump</text>
+<g><circle cx="52" cy="150" r="15" fill="var(--acc)"/><text class="pt" x="47" y="155">1</text>
+<circle cx="228" cy="150" r="15" fill="var(--acc)"/><text class="pt" x="223" y="155">2</text>
+<circle cx="400" cy="150" r="15" fill="var(--acc)"/><text class="pt" x="395" y="155">3</text>
+<circle cx="510" cy="150" r="15" fill="var(--acc)"/><text class="pt" x="505" y="155">4</text></g>
+<g stroke="var(--blue)" stroke-width="3" fill="none"><path d="M52 132V62M44 72l8-10 8 10"/><path d="M34 150H4"/><path d="M14 142 4 150l10 8"/></g>
+<text x="58" y="70" fill="var(--blue)" style="fill:var(--blue)">V</text><text x="6" y="176" style="fill:var(--blue)">A</text>
+<g stroke="var(--vio)" stroke-width="3" fill="none"><path d="M64 160l30 22"/><path d="M84 184l10-2-3-10"/></g><text x="98" y="196" style="fill:var(--vio)">H</text>
+</svg><p class="note">H is horizontal, across the shaft. A is axial, along the shaft. V is vertical.</p></div>
+</div></section>
+
+<style>.zbar{position:relative;display:flex;height:44px;border-radius:8px;overflow:hidden;margin:16px 0 30px}.zbar span{display:flex;align-items:center;justify-content:center;font-weight:700;color:#0e1116}
+#zm{position:absolute;top:-6px;width:4px;height:56px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}#zl{position:absolute;top:50px;font:13px "IBM Plex Mono",monospace;transform:translateX(-50%);white-space:nowrap}
+.cls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:8px 0 14px}.cls .card{padding:14px 16px}.cls .card.cur{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}.cls h3{margin:0 0 2px;font-size:17px}.cls ul{list-style:none;margin:8px 0 10px;padding:0;font:14px/1.9 "IBM Plex Mono",monospace}.cls .zb2{display:flex;gap:3px;height:10px}.cls .zb2 i{border-radius:3px}
+.zone{font:700 28px var(--hf);font-stretch:86%;letter-spacing:-.01em}</style>
+<section class="topic" id="severity"><div class="wrap grid2">
+<div><h2>How much is too much: ISO 10816 severity chart</h2>
+<p>The ISO 10816 severity chart judges overall vibration by machine class. It uses broadband RMS velocity in mm/s, measured on the bearing housing over 10 to 1000 Hz, for machines running between 600 and 12,000 rpm.</p>
+<p>Pick the class that matches the machine's size and foundation, then read off the zone. Bigger machines on softer foundations are allowed more vibration.</p>
+<div class="cls" id="zt"></div>
+<p class="note">Values in mm/s RMS. These are general guides. The machine's own trend and the manufacturer's limits come first.</p></div>
+<div class="card"><h3>Severity checker</h3>
+<div class="calc">
+<div style="grid-column:1/-1"><label for="sg">Machine class</label><select id="sg" style="width:100%"></select></div>
+<div><label for="sv">Reading (mm/s RMS)</label><input id="sv" type="number" value="3.2" step="any" min="0"></div>
+</div>
+<p class="note" id="sdesc" style="margin-top:8px"></p>
+<div class="zbar" id="zb"><i id="zm"></i><b id="zl"></b></div>
+<div class="zone" id="zz"></div><p id="zd" style="margin-top:6px"></p></div>
+</div></section>
+
+<style>#rc{width:100%;display:block}</style>
+<section class="topic" id="resonance"><div class="wrap">
+<h2>Natural frequency and resonance</h2>
+<div class="grid2">
+<div><p>Every structure has natural frequencies, where it vibrates easily if tapped. Think of a mass sitting on a spring. Its natural frequency depends only on the stiffness <i>k</i> and the mass <i>m</i>:</p>
+<div class="card" style="margin:0 0 16px;font:600 22px 'IBM Plex Mono',monospace;text-align:center;line-height:1.8">ω<sub>n</sub> = √(k / m)<br><span style="font-size:17px;color:var(--mut)">f<sub>n</sub> = ω<sub>n</sub> / 2π = (1/2π)·√(k / m)</span></div>
+<p>ω<sub>n</sub> is in rad/s, f<sub>n</sub> in Hz. A stiffer structure (bigger <i>k</i>) has a higher natural frequency, and a heavier one (bigger <i>m</i>) has a lower one. Doubling the stiffness raises f<sub>n</sub> by only √2, about 41%.</p>
+<p><b>Resonance</b> happens when a forcing frequency (often 1× running speed) lands near a natural frequency. A small force then produces a large vibration, and the phase shifts by 90° right at resonance. Damping sets how tall the peak gets.</p>
+<p>The fix is to move the natural frequency or the running speed apart: add stiffness (bracing, grouting) to raise f<sub>n</sub>, or add mass to lower it. Balancing harder does not fix resonance. A bump test (strike the machine while it is stopped and record the ring-down) finds the natural frequencies. A common rule keeps them at least 15–20% away from running speed.</p></div>
+<div class="card"><h3>Mass and spring simulator</h3>
+<canvas id="sm" height="210" style="width:100%;display:block" aria-label="Mass on a spring vibrating, with size set by the mass slider"></canvas>
+<div class="mono" id="fx" style="font-size:15px;margin:10px 0;line-height:1.7"></div>
+<div class="sl">
+<div><label for="mm">Mass m <output id="mmo"></output></label><input id="mm" type="range" min="20" max="1000" step="5" value="200"></div>
+<div><label for="kk">Stiffness k <output id="kko"></output></label><input id="kk" type="range" min="1" max="50" step="0.5" value="8"></div>
+<div><label for="sp">Running speed <output id="spo"></output></label><input id="sp" type="range" min="300" max="3600" step="10" value="1480"></div>
+<div><label for="rz">Damping ratio ζ <output id="rzo">0.10</output></label><input id="rz" type="range" min="0.02" max="0.5" step="0.01" value="0.1"></div></div>
+</div></div>
+<div class="card" style="margin-top:20px"><h3>Amplification curve</h3>
+<canvas id="rc" height="270" aria-label="Amplification factor against frequency ratio"></canvas>
+<div class="outs" id="ro"></div></div>
+</div></section>
+
+<section class="topic" id="faults"><div class="wrap">
+<h2>Common faults at a glance</h2>
+<p>A first map from spectrum to fault. Always confirm with phase, waveform, direction and the machine's history before you call a fault.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Fault</th><th>Main frequency</th><th>Direction</th><th>Other clues</th></tr></thead><tbody id="ft"></tbody></table></div>
+<p class="note">A full fault library, with simulated spectra for each fault, is the next part of this site.</p>
+</div></section>
+
+<style>.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}.gl div{border-bottom:1px solid var(--line);padding:10px 0}.gl b{display:block}.gl span{color:var(--mut);font-size:15px}</style>
+<section class="topic" id="glossary"><div class="wrap">
+<h2>Glossary</h2>
+<div class="gl" id="gl"></div>
+</div></section>
+
+</div></main>
+<style>
+footer{background:var(--band);border-top:1px solid var(--line);padding:52px 0 28px;font-size:14px}footer .fg{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
+footer h4{font:600 13px "IBM Plex Sans",sans-serif;color:var(--mut);margin:4px 0 12px}footer ul{list-style:none;margin:0;padding:0}footer li{margin-bottom:8px}footer li a{color:var(--ink);text-decoration:none}footer li a:hover{color:var(--acc)}
+footer .fb p{color:var(--mut);max-width:34ch;margin-top:14px}.fl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+@media(max-width:820px){footer .fg{grid-template-columns:1fr 1fr}footer .fb{grid-column:1/-1}}
+/* refinements for inner topic components */
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;margin-top:8px;border:1px solid var(--line);border-radius:6px;background:var(--card)}.trio .card{border:0;border-radius:0;box-shadow:none;border-right:1px solid var(--line);background:none}.trio .card:last-child{border-right:0}
+.trio .card h3{color:var(--acc)}.outs div,.ord div{border-radius:4px;background:var(--sunk);border-color:transparent}.outs b,.ord b{font-family:"IBM Plex Mono",monospace;font-weight:500;letter-spacing:-.01em}
+.zbar{border-radius:3px}.cls .card{border-radius:6px}.cls .card.cur{box-shadow:0 0 0 1px var(--blue),var(--sh)}.pf span{border-radius:3px}.mt i{border-radius:2px}
+.sl label output{font-family:"IBM Plex Mono",monospace;color:var(--ink)}.card h3{margin-bottom:12px}
+@media(max-width:700px){.trio .card{border-right:0;border-bottom:1px solid var(--line)}.trio .card:last-child{border-bottom:0}}
+</style>
+<footer><div class="wrap">
+<div class="fg">
+<div class="fb"><a class="logo" href="#" style="margin:0"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="var(--ink)"/><path d="M5 17h4.5l2.7-7.5 4.6 14 3.2-9.5 1.8 3H27" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><div><b>CM Toolkit</b><span>Vibration analysis basics</span></div></a><p>A free learning companion to the CM Toolkit Android app, for analysts and CAT I–II students.</p></div>
+<div><h4>Fundamentals</h4><ul><li><a href="#what">Why measure vibration</a></li><li><a href="#units">Units</a></li><li><a href="#amplitude">Amplitude</a></li><li><a href="#frequency">Frequency</a></li><li><a href="#phase">Phase</a></li></ul></div>
+<div><h4>Analysis and measurement</h4><ul><li><a href="#fft">Waveform and spectrum</a></li><li><a href="#settings">FFT setup</a></li><li><a href="#sensors">Sensors</a></li><li><a href="#points">Measurement points</a></li></ul></div>
+<div><h4>Assessment</h4><ul><li><a href="#severity">ISO 10816 severity</a></li><li><a href="#resonance">Resonance</a></li><li><a href="#faults">Common faults</a></li><li><a href="#glossary">Glossary</a></li></ul></div>
+</div>
+<div class="fl"><span>For learning. Follow the current standard, the machine manufacturer and your site procedures for decisions on real machines.</span><span>Built by Gnaneswar</span></div>
+</div></footer>
+
+<script>
+{
+const $=s=>document.getElementById(s), TAU=2*Math.PI;
+const GROUPS=[['Fundamentals','i-pulse',[['what','Why measure vibration','Condition monitoring and the P–F interval'],['units','Displacement, velocity, acceleration','Units, conversions and 90° leads'],['amplitude','Peak, RMS and crest factor','Which amplitude, and why it matters'],['frequency','Frequency and orders','Hz, CPM and multiples of running speed'],['phase','Phase','Timing between two signals, in degrees']]],['Signal analysis','i-spectrum',[['fft','Waveform and spectrum','Time domain, the FFT and a signal builder'],['settings','FFT setup','Fmax, lines, averaging and windows']]],['Measurement','i-sensor',[['sensors','Sensors and mounting','Accelerometers, velocity pickups and probes'],['points','Measurement points','Bearing numbering and H, V, A directions']]],['Assessment','i-gauge',[['severity','ISO 10816 severity chart','Class I–IV zones, with a checker'],['resonance','Natural frequency and resonance','ωn = √(k/m) and a mass–spring model'],['faults','Common faults','Spectrum clues for the usual suspects']]],['Reference','i-book',[['glossary','Glossary','Terms from 1× to sub-synchronous']]]];
+const ICON={what:'i-pulse',units:'i-ruler',amplitude:'i-amp',frequency:'i-clock',phase:'i-phase',fft:'i-spectrum',settings:'i-sliders',sensors:'i-sensor',points:'i-target',severity:'i-gauge',resonance:'i-spring',faults:'i-bearing',glossary:'i-book'};
+const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
+const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+const fit=cv=>{const r=devicePixelRatio||1,w=cv.clientWidth,h=+(cv.dataset.h||(cv.dataset.h=cv.getAttribute('height')));cv.style.height=h+'px';const W=Math.round(w*r),H=Math.round(h*r);if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);return [c,w,h]};
+const f2=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):'–';
+
+/* ---------- signal + FFT ---------- */
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+for(let len=2;len<=n;len<<=1){const a=-TAU/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const p=i+k,q=p+len/2,tr=re[q]*cr-im[q]*ci,ti=re[q]*ci+im[q]*cr;re[q]=re[p]-tr;im[q]=im[p]-ti;re[p]+=tr;im[p]+=ti;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+const N=8192,PER=102.4; // samples per revolution; record = 80 revs; spectrum to 10x
+let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const gauss=()=>Math.sqrt(-2*Math.log(rnd()+1e-12))*Math.cos(TAU*rnd());
+function synth(s){seed=7;const x=new Float64Array(N),bp=3.58,ring=8.6;
+for(let i=0;i<N;i++){const r=i/PER,th=TAU*r;let v=s.a1*Math.sin(th+.3)+s.a2*Math.sin(2*th-0.9708)+s.a3*Math.sin(3*th-2.2416);
+if(s.h){for(const o of [.5,1.5,2.5])v+=.3*s.h*Math.sin(o*th+o);for(let k=4;k<10;k++)v+=s.h*.8**(k-3)*Math.sin(k*th+k*.7)}
+if(s.b){const ph=(r*bp)%1,tt=ph/bp;v+=s.b*Math.exp(-tt/0.05)*Math.sin(TAU*ring*tt)}
+v+=s.n*gauss();x[i]=v}
+const re=new Float64Array(N),im=new Float64Array(N);let ws=0;for(let i=0;i<N;i++){const w=.5-.5*Math.cos(TAU*i/(N-1));ws+=w;re[i]=x[i]*w}
+fft(re,im);const bins=Math.round(10*N/PER),sp=new Float64Array(bins);for(let k=0;k<bins;k++)sp[k]=2*Math.hypot(re[k],im[k])/ws;
+let mx=-1e9,mn=1e9,sq=0;for(const v of x){mx=Math.max(mx,v);mn=Math.min(mn,v);sq+=v*v}const rms=Math.sqrt(sq/N),pk=Math.max(mx,-mn);
+return {x,sp,pk,pp:mx-mn,rms,cf:pk/rms}}
+
+const PRE={Healthy:{a1:1,a2:.3,a3:.1,h:0,b:0,n:.08},Unbalance:{a1:5,a2:.4,a3:.15,h:0,b:0,n:.1},Misalignment:{a1:2,a2:2.6,a3:.5,h:0,b:0,n:.06},Looseness:{a1:2,a2:1.2,a3:1,h:.9,b:0,n:.15},'Bearing defect':{a1:1,a2:.3,a3:.1,h:0,b:4,n:.12}};
+const DESC={Healthy:'Healthy: small 1×, low noise. Smooth sine-like waveform.',Unbalance:'Unbalance: one clean 1× peak. Waveform is a steady sine, once per revolution.',Misalignment:'Misalignment: strong 2× riding on 1×. Zoom in to see the M and W shape, two peaks per revolution.',Looseness:'Looseness: many harmonics and half orders. Waveform is erratic and uneven.','Bearing defect':'Bearing defect: impacts at the outer-race rate (3.58×). Spiky waveform, high crest factor.'};
+const C={bg:'#10151c',grid:'#252c36',txt:'#a7b0bc',wave:'#4c9bf5',spec:'#4ccb74',hi:'#f5a23a'};
+
+function scope(wid,sid,pid,rid,init){const st={...PRE[init]};let res,off=0,name=init;const W=$(wid),S=$(sid);
+const pb=$(pid);pb.innerHTML=Object.keys(PRE).map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('');
+let rev=40;const dsc=document.createElement('p');dsc.className='cap';pb.after(dsc);
+const mark=()=>{dsc.textContent=DESC[name]||'Custom signal from the sliders.';zb.textContent=rev===40?'Zoom to 4 revolutions':'Show 40 revolutions'};const zb=document.createElement('button');zb.type='button';zb.className='zoom';W.previousElementSibling.before(zb);zb.addEventListener('click',()=>{rev=rev===40?4:40;mark();drawW()});
+const mark0=()=>pb.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.k===name);b.setAttribute('aria-pressed',b.dataset.k===name)});
+function drawW(){const [c,w,h]=fit(W);c.fillStyle=C.bg;c.fillRect(0,0,w,h);c.strokeStyle=C.grid;c.lineWidth=1;c.beginPath();c.moveTo(0,h/2);c.lineTo(w,h/2);const dv=rev>8?rev/5:rev;for(let r=1;r<dv;r++){c.moveTo(w*r/dv,0);c.lineTo(w*r/dv,h)}c.stroke();
+const n=Math.round(rev*PER),sc=(h/2-10)/Math.max(res.pk,.5),o=Math.floor(off)%(N-n);c.strokeStyle=C.wave;c.lineWidth=1.2;c.beginPath();for(let i=0;i<n;i++){const X=i/(n-1)*w,Y=h/2-res.x[o+i]*sc;i?c.lineTo(X,Y):c.moveTo(X,Y)}c.stroke();
+c.fillStyle=C.txt;c.font='12px IBM Plex Mono, monospace';c.fillText(rev+' revolutions',8,16);c.fillText('±'+f2(res.pk,1)+' mm/s',w-92,16)}
+function drawS(){const [c,w,h]=fit(S),sp=res.sp,top=Math.max(...sp)*1.18||1,B=h-22;c.fillStyle=C.bg;c.fillRect(0,0,w,h);c.strokeStyle=C.grid;c.beginPath();for(let o=1;o<=10;o++){const X=o/10*w;c.moveTo(X,0);c.lineTo(X,B)}c.moveTo(0,B);c.lineTo(w,B);c.stroke();
+c.fillStyle=C.txt;c.font='12px IBM Plex Mono, monospace';c.textAlign='center';for(let o=1;o<=10;o++)c.fillText(o+'×',o/10*w-(o==10?12:0),h-6);
+c.strokeStyle=C.spec;c.lineWidth=1.5;c.beginPath();const L=sp.length;for(let px=0;px<w;px++){let m=0;const k0=Math.floor(px/w*L),k1=Math.max(k0+1,Math.floor((px+1)/w*L));for(let k=k0;k<k1&&k<L;k++)m=Math.max(m,sp[k]);const Y=B-m/top*(B-8);px?c.lineTo(px,Y):c.moveTo(px,Y)}c.stroke();
+let bk=0;for(let k=1;k<L;k++)if(sp[k]>sp[bk])bk=k;const X=bk/L*w,Y=B-sp[bk]/top*(B-8);c.fillStyle=C.hi;c.beginPath();c.arc(X,Y,4,0,TAU);c.fill();c.textAlign=X>w-120?'right':'left';c.fillText(` ${f2(bk/80,2)}× · ${f2(sp[bk],2)} mm/s `,X+(X>w-120?-6:6),Math.max(Y,26)-8);c.textAlign='left'}
+function out(){$(rid).innerHTML=[['Peak',res.pk],['Pk-pk',res.pp],['RMS',res.rms],['Crest factor',res.cf]].map(([l,v])=>`<div>${l}<b>${f2(v)}</b></div>`).join('')}
+function run(){res=synth(st);drawW();drawS();out();mark();mark0()}
+const fig=W.closest('figure');pb.addEventListener('click',e=>{const k=e.target.dataset?.k;if(!k)return;name=k;Object.assign(st,PRE[k]);mark0();fig.classList.add('busy');setTimeout(()=>{run();sync&&sync();fig.classList.remove('busy')},240)});
+let sync=null;const api={st,run,redraw:()=>{drawW();drawS()},anim:t=>{off=t;drawW()},setName:n=>{name=n;mark();mark0()},onSync:f=>sync=f};
+const ro=new ResizeObserver(()=>res&&api.redraw());ro.observe(W);run();return api}
+
+const hero=scope('hw','hs','hp','hr','Unbalance');
+const build=scope('bw','bs','bp','br','Healthy');
+const SL=[['a1','1× amplitude',0,8,.1],['a2','2× amplitude',0,6,.1],['a3','3× amplitude',0,4,.1],['h','Looseness harmonics',0,1.5,.05],['b','Bearing impacts',0,8,.1],['n','Random noise',0,1,.01]];
+$('sliders').innerHTML=SL.map(([k,l,a,b,s])=>`<div><label for="s_${k}">${l} <output id="o_${k}"></output></label><input type="range" id="s_${k}" min="${a}" max="${b}" step="${s}"></div>`).join('');
+const syncS=()=>SL.forEach(([k])=>{$('s_'+k).value=build.st[k];$('o_'+k).textContent=(+build.st[k]).toFixed(2)});syncS();build.onSync(syncS);
+SL.forEach(([k])=>$('s_'+k).addEventListener('input',e=>{build.st[k]=+e.target.value;$('o_'+k).textContent=(+e.target.value).toFixed(2);build.setName('');build.run()}));
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let t0=null;const loop=t=>{if(t0===null)t0=t;hero.anim((t-t0)/1000*PER*2);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+
+/* ---------- search ---------- */
+const TOP=[['what','Why measure vibration','P-F interval condition monitoring predictive maintenance'],['units','Displacement, velocity, acceleration','units converter mm/s µm g micron mils in/s'],['amplitude','Peak, pk-pk, RMS, crest factor','rms peak crest factor amplitude 0.707'],['frequency','Frequency, speed and orders','hz cpm rpm orders 1x 2x 0.5x line frequency 100 hz'],['phase','Phase','phase degrees tachometer keyphasor unbalance misalignment'],['fft','Time waveform and spectrum','fft spectrum waveform frequency domain'],['settings','Setting up the FFT','fmax lines resolution LOR averaging overlap hanning window nyquist aliasing'],['sensors','Sensors and mounting','accelerometer velocity transducer proximity probe mounting magnet stud'],['points','Measurement points and directions','horizontal vertical axial H V A bearing point numbering'],['severity','ISO 10816 severity chart','iso 10816 2372 20816 severity zone A B C D class I II III IV good acceptable unsatisfactory unacceptable limits'],['resonance','Natural frequency and resonance','resonance natural frequency bump test damping critical speed'],['faults','Common faults at a glance','unbalance misalignment looseness bearing gear mesh electrical belt bent shaft']];
+const GL=[['1×','Once per revolution: running-speed frequency.'],['Aliasing','False low-frequency peaks when sampling is too slow. Prevented by sampling at 2.56 × Fmax with a filter.'],['Baseline','Readings from a machine in good condition, used for later comparison.'],['BPFO / BPFI','Ball pass frequency of the outer / inner race: bearing defect frequencies.'],['CPM','Cycles per minute. Hz × 60.'],['Crest factor','Peak ÷ RMS. 1.41 for a sine; higher with impacts.'],['Envelope (demodulation)','Processing that extracts the repetition rate of impacts, used for early bearing faults.'],['Fmax','Highest frequency shown in a spectrum.'],['GMF','Gear mesh frequency: number of teeth × shaft speed.'],['Harmonic','An exact multiple of a base frequency, such as 2×, 3×.'],['Keyphasor','Once-per-turn reference signal from a shaft mark, used to measure phase.'],['Leakage','Energy spreading into nearby bins in an FFT; reduced by a window.'],['LOR','Lines of resolution: number of frequency bins in the spectrum.'],['Natural frequency','A frequency at which a structure vibrates freely after being struck.'],['Orbit','The path of the shaft centre, from two proximity probes 90° apart.'],['Overall','Single number for total vibration over a frequency band.'],['Sideband','Peaks spaced equally around a main peak, caused by modulation.'],['Sub-synchronous','Below 1× running speed, such as oil whirl at 0.42–0.48×.']];
+$('gl').innerHTML=GL.map(([t,d])=>`<div id="g-${t.replace(/[^a-z0-9]/gi,'')}"><b>${t}</b><span>${d}</span></div>`).join('');
+const SUG=()=>'<li class="hd">Popular</li>'+[['units','Displacement, velocity, acceleration'],['fft','Waveform and spectrum'],['severity','ISO 10816 severity chart'],['resonance','Natural frequency and resonance']].map(([i,t])=>`<li><a href="#${i}"><svg class="ic"><use href="#${ICON[i]}"/></svg>${t}<span>Topic</span></a></li>`).join('');
+$('q').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();if(!q){$('res').innerHTML=SUG();return}
+const hits=[...TOP.filter(t=>(t[1]+' '+t[2]).toLowerCase().includes(q)).map(t=>[t[0],t[1],'Topic']),...GL.filter(g=>(g[0]+' '+g[1]).toLowerCase().includes(q)).map(g=>['g-'+g[0].replace(/[^a-z0-9]/gi,''),g[0],'Glossary'])].slice(0,6);
+$('res').innerHTML=hits.length?hits.map(h=>`<li><a href="#${h[0]}"><svg class="ic"><use href="#${ICON[h[0]]||'i-book'}"/></svg>${h[1]}<span>${h[2]}</span></a></li>`).join(''):'<li class="hd">No match. Try RMS, phase or bearing.</li>'});
+
+/* ---------- RMS sine illustration ---------- */
+{let d='';for(let i=0;i<=480;i+=4){const y=125-90*Math.sin(i/480*TAU*2);d+=(i?'L':'M')+(30+i)+' '+y.toFixed(1)}$('sinep').setAttribute('d',d)}
+
+/* ---------- converter ---------- */
+function conv(){const v=+$('cv').value,fr=+$('cf').value/($('cfu').value==='rpm'?60:1),w=TAU*fr,u=$('cu').value;let vp;
+if(u==='vr')vp=v*Math.SQRT2;else if(u==='vp')vp=v;else if(u==='dpp')vp=w*(v/2)/1000;else if(u==='gp')vp=v*9.80665/w*1000;else vp=v*Math.SQRT2/w*1000;
+const dpk=vp/w*1000,apk=w*vp/1000;
+$('co').innerHTML=[['Displacement',f2(2*dpk,1),'µm pk-pk'],['Displacement',f2(2*dpk/25.4,2),'mils pk-pk'],['Velocity',f2(vp/Math.SQRT2),'mm/s RMS'],['Velocity',f2(vp),'mm/s peak'],['Velocity',f2(vp/25.4,3),'in/s peak'],['Acceleration',f2(apk/9.80665,3),'g peak'],['Acceleration',f2(apk/Math.SQRT2,2),'m/s² RMS'],['Frequency',f2(fr,2),'Hz']].map(([a,b,c])=>`<div><small>${a}</small><b>${b}</b><small>${c}</small></div>`).join('')}
+['cv','cu','cf','cfu'].forEach(i=>$(i).addEventListener('input',conv));conv();
+
+/* ---------- orders ---------- */
+function ords(){const hz=+$('rpm').value/60;$('ordo').innerHTML=[.5,1,2,3,4,10].map(o=>`<div><small>${o}×</small><b>${f2(o*hz,1)} Hz</b><small>${Math.round(o*hz*60)} CPM</small></div>`).join('')}
+$('rpm').addEventListener('input',ords);ords();
+
+/* ---------- phase ---------- */
+function ph(){const cv=$('phc'),[c,w,h]=fit(cv),p=+$('phs').value;$('pho').textContent=p+'°';c.clearRect(0,0,w,h);c.strokeStyle=col('--line');c.beginPath();c.moveTo(0,h/2);c.lineTo(w,h/2);c.stroke();
+for(const [sh,cl] of [[0,'--blue'],[p,'--amb']]){c.strokeStyle=col(cl);c.lineWidth=2.5;c.beginPath();for(let x=0;x<=w;x+=2){const y=h/2-(h/2-14)*Math.sin(x/w*TAU*2-sh*Math.PI/180);x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+c.fillStyle=col('--mut');c.font='13px IBM Plex Sans, sans-serif';c.fillText('A',6,18);c.fillStyle=col('--amb');c.fillText('B lags A by '+p+'°',30,18)}
+$('phs').addEventListener('input',ph);const rph=new ResizeObserver(ph);rph.observe($('phc'));
+
+/* ---------- FFT calc ---------- */
+function fc(){const fm=+$('fm').value,L=+$('lr').value,a=Math.max(1,+$('av').value|0),ov=+$('ov').value/100,T=L/fm,tot=T*(1+(a-1)*(1-ov));
+$('fo').innerHTML=[['Resolution',f2(fm/L,3)+' Hz','per line'],['Record time',f2(T,2)+' s','per average'],['Total time',f2(tot,1)+' s',a+' averages'],['Sample rate',Math.round(2.56*fm)+'','samples/s'],['Samples',Math.round(2.56*L)+'','per record']].map(([x,y,z])=>`<div><small>${x}</small><b>${y}</b><small>${z}</small></div>`).join('')}
+['fm','lr','av','ov'].forEach(i=>$(i).addEventListener('input',fc));fc();
+
+/* ---------- mounting ---------- */
+const MT=[['Stud',10000],['Adhesive pad',7000],['Flat magnet',5000],['Two-rail magnet',2000],['Hand-held probe',1000]];
+$('mt').innerHTML=MT.map(([n,f])=>`<div><b style="font-weight:500">${n}</b><div><i style="width:${f/100}%"></i><span>up to ~${f>=1000?f/1000+' kHz':f+' Hz'}</span></div></div>`).join('');
+
+/* ---------- severity ---------- */
+const CL=[['Class I','Small machines','up to 15 kW',[0.71,1.8,4.5]],['Class II','Medium machines','15–75 kW (or up to 300 kW on special foundations)',[1.12,2.8,7.1]],['Class III','Large rigid foundations','large rotating masses on rigid, heavy foundations',[1.8,4.5,11.2]],['Class IV','Large soft foundations','large prime movers on relatively soft foundations',[2.8,7.1,18]]];
+$('zt').innerHTML=CL.map(([c,n,d,b],i)=>{const mx=b[2]*1.5,w=[b[0],b[1]-b[0],b[2]-b[1],mx-b[2]];return `<div class="card" data-i="${i}"><h3>${c} · ${n}</h3><div class="note">${d}</div><ul><li style="color:var(--acc)">A: ≤ ${b[0]} mm/s · Good</li><li style="color:var(--blue)">B: ${b[0]} – ${b[1]} · Acceptable</li><li style="color:var(--amb)">C: ${b[1]} – ${b[2]} · Unsatisfactory</li><li style="color:var(--red)">D: &gt; ${b[2]} · Unacceptable</li></ul><div class="zb2">${w.map((x,j)=>`<i style="flex:${x};background:var(${['--acc','--blue','--amb','--red'][j]})"></i>`).join('')}</div></div>`}).join('');
+$('sg').innerHTML=CL.map(([c,n],i)=>`<option value="${i}"${i==1?' selected':''}>${c} · ${n}</option>`).join('');
+const ZD={A:['--acc','Good','Typical of a newly commissioned machine.'],B:['--blue','Acceptable','Fine for unrestricted long-term running.'],C:['--amb','Unsatisfactory','Not acceptable for long-term running. Plan corrective action at the next opportunity.'],D:['--red','Unacceptable','Severe enough to cause damage. Act now.']};
+function sev(){$('zt').querySelectorAll('.card').forEach(c=>c.classList.toggle('cur',c.dataset.i===$('sg').value));const cls=CL[+$('sg').value],b=cls[3],v=Math.max(0,+$('sv').value||0),mx=b[2]*1.5,ks=['A','B','C','D'],ed=[0,...b,mx];$('sdesc').textContent=cls[2];
+$('zb').querySelectorAll('span').forEach(s=>s.remove());ks.forEach((k,i)=>{const s=document.createElement('span');s.textContent=k;s.style.width=((ed[i+1]-ed[i])/mx*100)+'%';s.style.background=`var(${ZD[k][0]})`;$('zb').insertBefore(s,$('zm'))});
+const z=v<=b[0]?'A':v<=b[1]?'B':v<=b[2]?'C':'D',p=Math.min(v,mx)/mx*100;$('zm').style.left=p+'%';$('zl').style.left=Math.min(Math.max(p,8),92)+'%';$('zl').textContent=f2(v)+' mm/s';
+$('zz').textContent='Zone '+z+' · '+ZD[z][1];$('zz').style.color=`var(${ZD[z][0]})`;$('zd').textContent=ZD[z][2]+` ${cls[0]} boundaries: ${b.join(' / ')} mm/s.`}
+['sg','sv'].forEach(i=>$(i).addEventListener('input',sev));sev();
+
+/* ---------- resonance ---------- */
+const M=(r,z)=>1/Math.sqrt((1-r*r)**2+(2*z*r)**2);
+const RS=()=>{const m=+$('mm').value,k=+$('kk').value*1e6,z=+$('rz').value,run=+$('sp').value/60,wn=Math.sqrt(k/m),fn=wn/TAU;return {m,k,z,run,wn,fn,r:run/fn}};
+function rs(){const cv=$('rc'),[c,w,h]=fit(cv),{m,k,z,run,wn,fn,r}=RS(),top=Math.min(M(1,z)*1.1,26),L=34,B=h-44;
+$('mmo').textContent=m+' kg';$('kko').textContent=(k/1e6)+' kN/mm';$('spo').textContent=Math.round(run*60)+' rpm ('+f2(run,1)+' Hz)';$('rzo').textContent=z.toFixed(2);
+$('fx').innerHTML=`ω<sub>n</sub> = √(${(k).toLocaleString('en-IN')} N/m ÷ ${m} kg) = <b>${f2(wn,1)} rad/s</b><br>f<sub>n</sub> = ${f2(wn,1)} ÷ 2π = <b style="color:var(--acc)">${f2(fn,1)} Hz</b> = ${Math.round(fn*60)} CPM`;
+c.clearRect(0,0,w,h);c.strokeStyle=col('--line');c.lineWidth=1;c.beginPath();c.moveTo(L,6);c.lineTo(L,B);c.lineTo(w-6,B);c.stroke();
+const X=v=>L+v/3*(w-L-8),Y=v=>B-Math.min(v,top)/top*(B-10);c.fillStyle=col('--mut');c.font='12px IBM Plex Mono, monospace';c.textAlign='center';[0,1,2,3].forEach(v=>c.fillText(v,X(v),B+16));c.fillText('running speed ÷ natural frequency',(L+w)/2,h-6);
+c.textAlign='right';[1,Math.round(top/2),Math.round(top)].forEach(v=>c.fillText(v+'×',L-4,Y(v)+4));c.textAlign='left';
+const bd=v=>{c.fillStyle=col('--red');c.globalAlpha=.12;c.fillRect(X(.8),6,X(1.2)-X(.8),B-6);c.globalAlpha=1};bd();c.fillStyle=col('--red');c.fillText('±20% danger band',X(1.22),34);
+c.setLineDash([4,4]);c.strokeStyle=col('--line');c.beginPath();c.moveTo(X(1),6);c.lineTo(X(1),B);c.stroke();c.setLineDash([]);c.fillStyle=col('--mut');c.fillText('resonance',X(1)+6,18);
+c.strokeStyle=col('--blue');c.lineWidth=2.5;c.beginPath();for(let i=0;i<=300;i++){const v=i/100,x=X(v),y=Y(M(v,z));i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+const rc=Math.min(r,3);c.fillStyle=col('--amb');c.beginPath();c.arc(X(rc),Y(M(r,z)),7,0,TAU);c.fill();c.fillStyle=col('--ink');c.textAlign=rc>2.3?'right':'left';c.fillText((r>3?'→ ':'')+'your machine',X(rc)+(rc>2.3?-10:10),Y(M(r,z))-10);c.textAlign='left';
+const pd=Math.atan2(2*z*r,1-r*r)*180/Math.PI,sep=Math.abs(r-1)*100,st=sep<20?['--red','Too close: within 20%. Change stiffness, mass or speed.']:['--acc','Clear of resonance by '+f2(sep,0)+'%.'];
+$('ro').innerHTML=[['Natural frequency',f2(fn,1)+' Hz',Math.round(fn*60)+' CPM'],['Speed ÷ f<sub>n</sub>',f2(r,2),r<1?'below resonance':'above resonance'],['Amplification',f2(M(r,z),2)+'×','of static deflection'],['Phase lag',f2(pd,0)+'°','force to response']].map(([a,b,c2])=>`<div><small>${a}</small><b>${b}</b><small>${c2}</small></div>`).join('')+`<div style="grid-column:1/-1;border-color:var(${st[0]})"><b style="font-size:16px;color:var(${st[0]})">${st[1]}</b></div>`}
+let smT=0;function sm(t){const cv=$('sm');if(!cv.clientWidth)return;const [c,w,h]=fit(cv),{m,fn,r,z}=RS(),sz=26+Math.cbrt(m/1000)*50,amp=Math.min(M(r,z),8)*3,vis=Math.min(Math.max(fn/12,.4),3),y0=h-30,cx=w*.3,top=22,dy=amp*Math.sin(TAU*vis*t);
+c.clearRect(0,0,w,h);c.fillStyle=col('--line');c.fillRect(20,y0,w-40,8);for(let x=26;x<w-26;x+=14){c.fillRect(x,y0+8,2,8)}
+const sy=top+dy+sz,coils=8,kw=10+(+$('kk').value)/2.2;c.strokeStyle=col('--mut');c.lineWidth=2.5;c.beginPath();c.moveTo(cx,y0);for(let i=1;i<=coils*2;i++){c.lineTo(cx+(i%2?kw:-kw),y0-(y0-sy)*i/(coils*2+1))}c.lineTo(cx,sy);c.stroke();
+c.fillStyle=col('--blue');c.fillRect(cx-sz*.8,top+dy,sz*1.6,sz);c.fillStyle='#fff';c.font='600 13px IBM Plex Sans, sans-serif';c.textAlign='center';c.fillText('m',cx,top+dy+sz/2+5);
+c.fillStyle=col('--mut');c.fillText('k',cx-kw-14,(y0+sy)/2);c.textAlign='left';c.font='13px IBM Plex Sans, sans-serif';const tx=w*.6;
+c.fillStyle=col('--ink');c.fillText(m+' kg',tx,40);c.fillText(+$('kk').value+' kN/mm',tx,62);c.fillStyle=col('--acc');c.font='600 15px IBM Plex Mono, monospace';c.fillText('fn = '+f2(fn,1)+' Hz',tx,92);c.fillStyle=col('--mut');c.font='12px IBM Plex Sans, sans-serif';c.fillText('slowed down',tx,118)}
+['mm','kk','sp','rz'].forEach(i=>$(i).addEventListener('input',()=>{rs();sm(smT)}));const rro=new ResizeObserver(()=>{rs();sm(smT)});rro.observe($('rc'));
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const lp=t=>{smT=t/1000;if($('resonance').classList.contains('show'))sm(smT);requestAnimationFrame(lp)};requestAnimationFrame(lp)}
+/* ---------- log-log D V A ---------- */
+function lg(){const cv=$('lg'),[c,w,h]=fit(cv);if(!w)return;const v=+$('lv').value,fe=+$('lf').value,f=10**fe,L=46,R=w-12,T=10,B=h-118,X=x=>L+(Math.log10(x)+1)/5*(R-L),Y=y=>B-(Math.log10(y)+2)/5*(B-T),cl=y=>Math.min(Math.max(y,0.01),1000);
+$('lvo').textContent=f2(v,1)+' mm/s RMS';$('lfo').textContent=(f<10?f2(f,1):Math.round(f))+' Hz';c.clearRect(0,0,w,h);
+c.strokeStyle=col('--line');c.lineWidth=1;c.font='11px IBM Plex Mono, monospace';c.fillStyle=col('--mut');
+for(let e=-1;e<=4;e++){const x=X(10**e);c.beginPath();c.moveTo(x,T);c.lineTo(x,B);c.stroke();c.textAlign='center';c.fillText(10**e>=1000?(10**e/1000)+'k':String(10**e),Math.min(Math.max(x,L+8),R-8),B+14)}
+for(let e=-2;e<=3;e++){const y=Y(10**e);c.beginPath();c.moveTo(L,y);c.lineTo(R,y);c.stroke();c.textAlign='right';c.fillText(10**e>=1?String(10**e):String(10**e),L-5,y+4)}
+c.textAlign='center';c.fillText('frequency, Hz',(L+R)/2,B+28);c.textAlign='left';
+const D=x=>v*1000/(TAU*x),A=x=>TAU*x*v/1000,line=(fn,k)=>{c.strokeStyle=col(k);c.lineWidth=3;c.beginPath();let s=0;for(let i=0;i<=200;i++){const x=10**(-1+i/40),y=fn(x);if(y<0.01||y>1000){s=0;continue}s?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y));s=1}c.stroke()};
+line(D,'--red');line(()=>v,'--blue');line(A,'--acc');
+const fx=1000/TAU;c.fillStyle=col('--ink');c.beginPath();c.arc(X(fx),Y(v),4,0,TAU);c.fill();c.font='12px IBM Plex Sans, sans-serif';c.fillText('all equal at 159 Hz',X(fx)+8,Y(v)+18);
+c.font='600 13px IBM Plex Sans, sans-serif';c.fillStyle=col('--red');c.fillText('displacement, µm',X(0.12),Y(cl(D(0.12)))+ (D(0.12)>800?24:-8));
+c.fillStyle=col('--blue');c.fillText('velocity, mm/s',X(0.12),Y(v)-8);c.fillStyle=col('--acc');c.textAlign='right';c.fillText('acceleration, m/s²',R-4,Y(cl(A(10000)))+(A(10000)>800?24:-8));c.textAlign='left';
+c.setLineDash([4,4]);c.strokeStyle=col('--ink');c.beginPath();c.moveTo(X(f),T);c.lineTo(X(f),B);c.stroke();c.setLineDash([]);
+for(const [fn,k] of [[D,'--red'],[()=>v,'--blue'],[A,'--acc']]){const y=fn(f);if(y>=0.01&&y<=1000){c.fillStyle=col(k);c.beginPath();c.arc(X(f),Y(y),6,0,TAU);c.fill();c.strokeStyle=col('--card');c.lineWidth=2;c.stroke()}}
+const bars=[['Displacement range','--red',0.1,10,0.1,1000],['Velocity range','--blue',10,1000,2,2000],['Acceleration range','--acc',1000,10000,1,10000]];
+bars.forEach(([n,k,a,b2,u1,u2],i)=>{const y=B+40+i*25,lo=u1,hi=u2;c.fillStyle=col(k);c.globalAlpha=.25;c.fillRect(X(Math.max(lo,0.1)),y,X(Math.min(hi,10000))-X(Math.max(lo,0.1)),20);c.globalAlpha=1;c.fillRect(X(a),y,X(b2)-X(a),20);
+c.fillStyle='#0e1116';c.font='600 12px IBM Plex Sans, sans-serif';c.fillText(n,X(a)+6,y+14)});
+const dd=D(f),aa=A(f);$('lgo').innerHTML=[['Displacement',f2(dd*2*Math.SQRT2,dd<1?3:1),'µm pk-pk · '+f2(dd,dd<1?3:1)+' RMS'],['Velocity',f2(v,1),'mm/s RMS'],['Acceleration',f2(aa,aa<1?3:2),'m/s² RMS · '+f2(aa*Math.SQRT2/9.80665,3)+' g pk']].map(([a,b2,u])=>`<div><small>${a}</small><b>${b2}</b><small>${u}</small></div>`).join('')}
+['lv','lf'].forEach(i=>$(i).addEventListener('input',lg));const lro=new ResizeObserver(lg);lro.observe($('lg'));
+
+/* ---------- faults ---------- */
+const FT=[['Unbalance','1× running speed','Radial (H and V)','Steady, sine-like waveform. H and V phase differ by about 90°. Amplitude grows with speed squared.'],['Misalignment','1× and 2×, sometimes 3×','Axial high, radial too','About 180° phase across the coupling. Angular misalignment shows axially; offset shows radially at 2×.'],['Mechanical looseness','Many harmonics of 1×; half orders (0.5×, 1.5×)','Often the direction of least stiffness','Truncated or erratic waveform. Phase is unstable between readings.'],['Rolling bearing defect','Non-synchronous: BPFO, BPFI, BSF, FTF and harmonics','Radial, load zone','Impacts in the waveform, high crest factor, energy at high frequency. Envelope spectrum shows the defect rate.'],['Gear problem','Gear mesh frequency = teeth × rpm, with sidebands at shaft speed','Radial and axial','A cracked or broken tooth gives one impact per revolution of that gear.'],['Electrical (motor)','2 × line frequency (100 Hz on a 50 Hz supply)','Radial','Disappears at once when power is cut. Rotor bar faults give pole-pass sidebands around 1×.'],['Belt drive','Belt frequency and its harmonics, below 1×','In line with the belts','Strobe the belt to see flapping. Sheave misalignment shows axially.'],['Resonance','At a natural frequency, often 1×','Usually one direction much higher','Sharp change of amplitude with small speed change, with a 90° phase shift through the peak.']];
+$('ft').innerHTML=FT.map(r=>`<tr>${r.map((c,i)=>`<td>${i?c:'<b>'+c+'</b>'}</td>`).join('')}</tr>`).join('');
+
+/* ---------- displacement / velocity / acceleration ---------- */
+function dva(){const cv=$('dva'),[c,w,h]=fit(cv);if(!w)return;const f=+$('dvf').value,mk=+$('dvt').value,L=118,R=w-10,rows=[['Displacement','--blue',0,'lags velocity by 90°'],['Velocity','--acc',90,'leads displacement by 90°'],['Acceleration','--red',180,'leads velocity by 90°']],rh=(h-30)/3,X=d=>L+d/720*(R-L);
+$('dvfo').textContent=f+' Hz';$('dvto').textContent=mk+'°';c.clearRect(0,0,w,h);c.font='13px IBM Plex Sans, sans-serif';
+rows.forEach(([nm,cl,lead,tx],i)=>{const cy=8+rh*i+rh/2,A=rh/2-12;c.strokeStyle=col('--line');c.lineWidth=1;c.beginPath();c.moveTo(L,cy);c.lineTo(R,cy);c.stroke();
+c.fillStyle=col(cl);c.font='600 13px IBM Plex Sans, sans-serif';c.fillText(nm,4,cy-4);c.fillStyle=col('--mut');c.font='12px IBM Plex Sans, sans-serif';c.fillText(lead?'+'+lead+'°':'reference',4,cy+14);
+c.strokeStyle=col(cl);c.lineWidth=2.5;c.beginPath();for(let d=0;d<=720;d+=3){const y=cy-A*Math.sin((d+lead)*Math.PI/180);d?c.lineTo(X(d),y):c.moveTo(X(d),y)}c.stroke();
+const pk=((90-lead)%360+360)%360;for(const p of [pk,pk+360])if(p<=720){c.fillStyle=col(cl);c.beginPath();c.arc(X(p),cy-A,4.5,0,TAU);c.fill()}
+const v=Math.sin((mk+lead)*Math.PI/180);c.beginPath();c.arc(X(mk),cy-A*v,6,0,TAU);c.strokeStyle=col('--ink');c.lineWidth=2;c.stroke()});
+c.strokeStyle=col('--ink');c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(X(mk),4);c.lineTo(X(mk),h-26);c.stroke();c.setLineDash([]);
+c.fillStyle=col('--mut');c.font='12px IBM Plex Mono, monospace';c.textAlign='center';[0,180,360,540,720].forEach(d=>c.fillText(d+'°',Math.min(Math.max(X(d),L+12),R-14),h-8));c.textAlign='left';
+const wv=TAU*f,vp=4.5*Math.SQRT2,s=d=>Math.sin(d*Math.PI/180);
+$('dvo').innerHTML=[['Displacement',f2(2*vp/wv*1000,1),'µm pk-pk',s(mk)*vp/wv*1000,'µm'],['Velocity','6.36','mm/s peak',s(mk+90)*vp,'mm/s'],['Acceleration',f2(wv*vp/1000/9.80665,2),'g peak',s(mk+180)*wv*vp/1000/9.80665,'g']].map(([a,b,u,now,nu])=>`<div><small>${a}</small><b>${b}</b><small>${u} · at ${mk}°: ${f2(now,2)} ${nu}</small></div>`).join('')}
+['dvf','dvt'].forEach(i=>$(i).addEventListener('input',dva));const dro=new ResizeObserver(dva);dro.observe($('dva'));
+
+/* ---------- navigation, menus, search, single-topic view ---------- */
+const NAV=GROUPS.flatMap(g=>g[2].map(t=>[t[0],t[1],g[0]]));
+const link=(t,cls='')=>`<a href="#${t[0]}" data-id="${t[0]}"${cls}>${t[1]}</a>`;
+$('dd-topics').innerHTML=GROUPS.map(([g,ic,ts])=>`<div><h4><svg class="ic"><use href="#${ic}"/></svg>${g}</h4>${ts.map(t=>`<a href="#${t[0]}">${t[1]}<small>${t[2]}</small></a>`).join('')}</div>`).join('');
+$('dd-tools').innerHTML=[['units','i-swap','Unit converter'],['fft','i-spectrum','Signal builder'],['settings','i-sliders','FFT setup calculator'],['severity','i-gauge','Severity checker'],['resonance','i-spring','Mass and spring simulator'],['phase','i-phase','Phase demo']].map(([id,ic,t])=>`<a href="#${id}"><svg class="ic"><use href="#${ic}"/></svg><span>${t}</span></a>`).join('');
+$('side').innerHTML=GROUPS.map(([g,ic,ts])=>`<h4><svg class="ic"><use href="#${ic}"/></svg>${g}</h4>`+ts.map(t=>link(t)).join('')).join('');
+$('dl').innerHTML=`<a href="#" data-id="">Home</a>`+GROUPS.map(([g,ic,ts])=>`<h4><svg class="ic"><use href="#${ic}"/></svg>${g}</h4>`+ts.map(t=>link(t)).join('')).join('');
+$('map').innerHTML=GROUPS.map(([g,ic,ts])=>`<div class="g"><h3><svg class="ic"><use href="#${ic}"/></svg>${g}<span>${ts.length} topic${ts.length>1?'s':''}</span></h3>${ts.map(t=>`<a href="#${t[0]}"><b>${t[1]}</b><small>${t[2]}</small><svg class="ic"><use href="#i-arrow"/></svg></a>`).join('')}</div>`).join('')+`<div class="start"><h3>New to vibration? Start here</h3><ol><li><a href="#what">Why measure vibration</a></li><li><a href="#units">Displacement, velocity, acceleration</a></li><li><a href="#fft">Waveform and spectrum</a></li><li><a href="#severity">ISO 10816 severity chart</a></li></ol></div>`;
+NAV.forEach(([id,t,g],i)=>{const sec=$(id),h=sec.querySelector('h2'),c=document.createElement('p');c.className='crumb';c.innerHTML=`<a href="#">Home</a><span>/</span><span>${g}</span>`;h.before(c);
+const p=NAV[i-1],n=NAV[i+1],d=document.createElement('div');d.className='pn';d.innerHTML=(p?`<a href="#${p[0]}"><small>Previous</small>${p[1]}</a>`:'')+(n?`<a class="nx" href="#${n[0]}"><small>Next</small>${n[1]}</a>`:'');sec.firstElementChild.append(d)});
+/* dropdowns */
+const dds=[...document.querySelectorAll('.nav button.nb')];const closeDD=x=>dds.forEach(b=>{if(b!==x){b.setAttribute('aria-expanded','false');$(b.getAttribute('aria-controls')).classList.remove('open')}});
+dds.forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const o=b.getAttribute('aria-expanded')!=='true';closeDD(b);b.setAttribute('aria-expanded',o);$(b.getAttribute('aria-controls')).classList.toggle('open',o)}));
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))closeDD();else if(e.target.closest('a'))closeDD()});
+/* drawer */
+const dr=$('drawer'),sh=$('shade'),mb=$('mb');
+const setMenu=o=>{dr.classList.toggle('open',o);sh.classList.toggle('open',o);mb.setAttribute('aria-expanded',o);dr.setAttribute('aria-hidden',!o);if(o)(dr.querySelector('a.cur')||dr.querySelector('a')).focus()};
+mb.addEventListener('click',()=>setMenu(true));$('mc').addEventListener('click',()=>{setMenu(false);mb.focus()});sh.addEventListener('click',()=>setMenu(false));
+dr.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
+/* search dialog */
+const sd=$('sd');const openS=()=>{closeDD();setMenu(false);sd.classList.add('open');$('q').value='';$('res').innerHTML=SUG();setTimeout(()=>$('q').focus(),20)};const closeS=()=>sd.classList.remove('open');
+document.querySelectorAll('[data-search]').forEach(b=>b.addEventListener('click',openS));$('sx').addEventListener('click',closeS);sd.addEventListener('click',e=>{if(e.target===sd||e.target.closest('a'))closeS()});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const a=$('res').querySelector('a');if(a){location.hash=a.getAttribute('href');closeS()}}if(e.key==='ArrowDown'){e.preventDefault();$('res').querySelector('a')?.focus()}});
+$('res').addEventListener('keydown',e=>{const as=[...$('res').querySelectorAll('a')],i=as.indexOf(document.activeElement);if(e.key==='ArrowDown'&&i>-1){e.preventDefault();(as[i+1]||as[i]).focus()}if(e.key==='ArrowUp'&&i>-1){e.preventDefault();(as[i-1]||$('q')).focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeS();closeDD();if(dr.classList.contains('open')){setMenu(false);mb.focus()}}
+if((e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))||(e.key==='k'&&(e.ctrlKey||e.metaKey))){e.preventDefault();openS()}});
+function route(){const h=decodeURIComponent(location.hash.slice(1));let id=NAV.some(n=>n[0]===h)?h:h.startsWith('g-')?'glossary':'';
+document.querySelectorAll('section.topic').forEach(s=>s.classList.toggle('show',s.id===id));document.body.classList.toggle('in-topic',!!id);
+document.querySelectorAll('#side a,#dl a').forEach(a=>{a.classList.toggle('cur',a.dataset.id===id);if(a.dataset.id===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+document.title=id?NAV.find(n=>n[0]===id)[1]+' · CM Toolkit':'Vibration Analysis Basics';
+requestAnimationFrame(()=>{ph();rs();dva();lg();sm(smT);hero.redraw();build.redraw()});const el=h.startsWith('g-')&&$(h);if(el)el.scrollIntoView({block:'center'});else scrollTo(0,0);closeS()}
+addEventListener('hashchange',route);route();
+
+/* ---------- theme changes ---------- */
+const th=new MutationObserver(()=>{ph();rs();dva();lg();sm(smT)});th.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}
+</script>
+</body>
+</html>
